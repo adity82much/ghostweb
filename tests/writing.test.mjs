@@ -141,3 +141,16 @@ test('both studio guides have 600–1000 words, three captioned images, indexing
     }
   }
 });
+
+test('the homepage includes all three blog links rather than selecting one post per format', async t => {
+  const input = JSON.parse(await readFile(path.join(ROOT, 'content/writing.json'), 'utf8'));
+  const outDir = await output(t); await build({ outDir, input });
+  const home = await readFile(path.join(outDir, 'index.html'), 'utf8');
+  const writing = home.match(/<!-- WRITING:START -->([\s\S]*?)<!-- WRITING:END -->/)[1];
+  for (const post of input.posts.filter(p => p.status === 'published' && p.format === 'blog')) {
+    assert.ok(writing.includes(`href="/writing/${post.slug}/"`), `Missing homepage blog: ${post.slug}`);
+  }
+  assert.equal((writing.match(/class="writing-card-title"/g) || []).length, 3);
+  assert.match(writing, /href="\/writing\/\?format=blog">View all blogs/);
+  assert.equal((writing.match(/data-state="placeholder"/g) || []).length, 2);
+});

@@ -9,7 +9,8 @@
     var destination = library.querySelector("[data-writing-destination]");
     var status = library.querySelector("[data-writing-results]");
     var empty = library.querySelector("[data-writing-empty]");
-    var format = "all";
+    var requestedFormat = new URLSearchParams(window.location.search).get("format");
+    var format = buttons.some(function (button) { return button.dataset.writingFilter === requestedFormat; }) ? requestedFormat : "all";
     if (!controls || !status || !empty) { return; }
     controls.hidden = false;
     var searchable = cards.map(function (card) { return card.textContent.toLocaleLowerCase(); });

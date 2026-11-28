@@ -136,15 +136,15 @@ function controls(id, full) {
 }
 
 function cards(posts, home) {
-  if (home) return Object.keys(FORMATS).map(format => posts.find(p => p.format === format)).map((post, i) => post ? renderCard(post) : renderPlaceholder(Object.keys(FORMATS)[i])).join('\n');
-  return posts.map(renderCard).join('\n') + Object.keys(FORMATS).filter(format => !posts.some(p => p.format === format)).map(renderPlaceholder).join('\n');
+  const visible = home ? posts.slice(0, 6) : posts;
+  return visible.map(renderCard).join('\n') + Object.keys(FORMATS).filter(format => !posts.some(p => p.format === format)).map(renderPlaceholder).join('\n');
 }
 
 export function renderHomeSection(posts) {
   return `<section class="sec writing-section" id="writing" aria-labelledby="writingTitle"><div class="wrap" data-writing-library>
   <div class="sec-head rv"><div class="sec-tag"><span class="n">02</span><span class="t">The reading room</span><span class="fill"></span></div><div class="sec-cols"><h2 id="writingTitle">Good writing needs<br>a place to live.</h2><p class="sec-desc">Blogs, articles, and posts from the studio. Some live here. Some live elsewhere. One place to find them all.</p></div></div>
-  <div class="writing-intro"><p><span class="writing-key-dot" aria-hidden="true"></span>Read a full piece here, or follow its preview to the original source.</p><a class="writing-browse" href="/writing/">Browse the reading room <span aria-hidden="true">↗</span></a></div>
-  ${controls('home-writing', false)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${posts.length ? 'A latest piece from each format.' : 'Three spaces ready. The first pieces are on their way.'}</p>
+  <div class="writing-intro"><p><span class="writing-key-dot" aria-hidden="true"></span>Read a full piece here, or follow its preview to the original source.</p><div class="writing-browse-links"><a class="writing-browse writing-browse--primary" href="/writing/?format=blog">View all blogs <span aria-hidden="true">↗</span></a><a class="writing-browse" href="/writing/">Browse the reading room <span aria-hidden="true">↗</span></a></div></div>
+  ${controls('home-writing', false)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${posts.length ? 'Recent writing from the studio. The full collection is in the reading room.' : 'Three spaces ready. The first pieces are on their way.'}</p>
   <div class="writing-grid">${cards(posts, true)}</div><div class="writing-empty" data-writing-empty hidden><h3>A little quiet here, for now.</h3><p>No pieces match this filter yet. Try another format.</p><button type="button" data-writing-reset>Show all writing</button></div>
   </div></section>`;
 }

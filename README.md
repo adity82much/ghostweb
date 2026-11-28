@@ -20,8 +20,9 @@ installs the locked dependency automatically. Never edit generated files in `dis
 
 ## Reading Room: blogs, articles and LinkedIn posts
 
-- Homepage Writing section with one space for each format, plus `/writing/`
-  with format filters, search and an on-site/original-source filter.
+- Homepage Writing section with up to six recent pieces, direct links to all
+  three current blogs and a prominent **View all blogs** shortcut. `/writing/`
+  has format filters, search and an on-site/original-source filter.
 - Hosted posts become real `/writing/<slug>/index.html` pages with a full reader,
   author/date/read time, contents links, canonical/OG/Twitter tags and Article JSON-LD.
 - External posts are image/description tiles linking directly to the original

@@ -2,8 +2,9 @@
 
 ## What is ready now
 
-The homepage has three content slots: a blog, an article, and a LinkedIn post.
-The blog slot shows the newest studio guide. Two guides are ready: **How a
+The homepage shows the six most recent pieces, not just one piece per format.
+All three current blog tiles are directly accessible there, and **View all blogs**
+opens the complete collection with the Blogs filter selected. Two guides are ready: **How a
 Ghostwriter Captures Your Voice in One 30-Minute Call** and **How to Build a Brand
 Voice for Your Business or Product**. Both contain three images total: one cover
 and two inline illustrations. The article and LinkedIn slots still say **Coming
@@ -150,8 +151,8 @@ normal image requests from visitors. Remote images use a no-referrer policy.
 | `sourceUrl` | External tiles only: actual HTTPS original source, not an embed URL or tracking script. |
 
 Newest published dates appear first in the full Reading Room. The homepage shows
-the newest published piece from each of the three formats, leaving an honest
-placeholder wherever that format has no published work yet.
+up to six recent pieces across all formats, leaving an honest placeholder wherever
+a format has no published work yet. It never restricts the Blogs filter to one post.
 
 ### Inline images and captions
 

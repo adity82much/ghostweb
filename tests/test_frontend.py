@@ -257,14 +257,36 @@ class FrontendTests(unittest.TestCase):
     def test_reading_room_cards_and_navigation(self):
         self.page.locator('#navLinks [data-goto="writing"]').click()
         expect(self.page.locator("#writingTitle")).to_be_visible()
-        self.assertEqual(self.page.locator('#writing [data-writing-card]').count(), 3)
+        self.assertEqual(self.page.locator('#writing [data-format="blog"] .writing-card-title').count(), 3)
         self.assertEqual(self.page.locator('#writing [data-state="placeholder"] a').count(), 0)
         self.page.locator('#writing [data-writing-filter="linkedin"]').click()
         self.assertEqual(self.page.locator('#writing [data-writing-card]:visible').count(), 1)
         expect(self.page.locator('#writing [data-writing-filter="linkedin"]')).to_have_attribute("aria-pressed", "true")
-        self.page.locator('#writing .writing-browse').click()
+        self.page.locator('#writing .writing-browse[href="/writing/"]').click()
         expect(self.page).to_have_url(self.url + "/writing/")
         expect(self.page.locator("h1")).to_contain_text("Words that found")
+
+    def test_every_blog_is_accessible_from_the_homepage(self):
+        slugs = [
+            "how-a-ghostwriter-captures-your-voice-in-30-minutes",
+            "how-to-build-a-brand-voice",
+            "why-founders-sound-the-same-on-linkedin",
+        ]
+        for slug in slugs:
+            with self.subTest(slug=slug):
+                self.page.goto(self.url, wait_until="networkidle")
+                self.page.locator('#writing [data-writing-filter="blog"]').click()
+                self.assertEqual(self.page.locator('#writing [data-writing-card]:visible').count(), 3)
+                link = self.page.locator(f'#writing a.writing-card-title[href="/writing/{slug}/"]')
+                expect(link).to_be_visible()
+                link.click()
+                expect(self.page).to_have_url(self.url + f"/writing/{slug}/")
+                expect(self.page.locator('.writing-prose')).to_be_visible()
+        self.page.goto(self.url)
+        self.page.locator('#writing a[href="/writing/?format=blog"]').click()
+        expect(self.page).to_have_url(self.url + '/writing/?format=blog')
+        expect(self.page.locator('[data-writing-filter="blog"]')).to_have_attribute('aria-pressed', 'true')
+        self.assertEqual(self.page.locator('[data-writing-card]:visible').count(), 3)
 
     def test_sample_blog_has_three_images_and_600_to_1000_words(self):
         import re
