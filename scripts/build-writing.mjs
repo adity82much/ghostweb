@@ -118,17 +118,6 @@ export function renderCard(post) {
   <div class="writing-card-foot"><span>${external ? escape(post.source) : `${post.minutes || 1} min read`}</span><span class="writing-read" aria-hidden="true">${external ? 'Read original ↗' : 'Read here →'}</span></div></div></article>`;
 }
 
-export function renderPlaceholder(format) {
-  const copy = {
-    blog: ['The next blog goes here.', 'Practical notes, useful ideas, and things worth explaining. Full posts will be readable right here.'],
-    article: ['Room for a longer read.', 'An argument with room to breathe. Read it on GhostWeb, or follow a preview to its original publication.'],
-    linkedin: ['A thought for the feed.', 'Short posts with a point of view. Each preview can take you to the original LinkedIn post.']
-  }[format];
-  return `<article class="writing-card writing-placeholder" data-writing-card data-format="${format}" data-destination="upcoming" data-state="placeholder">
-  <div class="writing-cover"><img src="/assets/writing/${format}-cover.svg" width="1200" height="630" alt="" loading="lazy" decoding="async"><span class="writing-location">Coming soon</span></div>
-  <div class="writing-card-body"><div class="writing-meta"><span>${FORMATS[format]}</span><span aria-hidden="true">·</span><span>Space reserved</span></div><h3>${copy[0]}</h3><p class="writing-description">${copy[1]}</p><div class="writing-card-foot"><span>Nothing published yet</span><span class="writing-placeholder-mark" aria-hidden="true">[ &nbsp; ]</span></div></div></article>`;
-}
-
 function controls(id, full) {
   return `<div class="writing-controls" data-writing-controls hidden><div class="writing-filters" role="group" aria-label="Filter writing by format">
   ${[['all', 'All writing'], ['blog', 'Blogs'], ['article', 'Articles'], ['linkedin', 'LinkedIn']].map(([key, label]) => `<button type="button" data-writing-filter="${key}" aria-pressed="${key === 'all'}">${label}</button>`).join('')}
@@ -137,14 +126,14 @@ function controls(id, full) {
 
 function cards(posts, home) {
   const visible = home ? posts.slice(0, 6) : posts;
-  return visible.map(renderCard).join('\n') + Object.keys(FORMATS).filter(format => !posts.some(p => p.format === format)).map(renderPlaceholder).join('\n');
+  return visible.map(renderCard).join('\n');
 }
 
 export function renderHomeSection(posts) {
   return `<section class="sec writing-section" id="writing" aria-labelledby="writingTitle"><div class="wrap" data-writing-library>
   <div class="sec-head rv"><div class="sec-tag"><span class="n">02</span><span class="t">The reading room</span><span class="fill"></span></div><div class="sec-cols"><h2 id="writingTitle">Good writing needs<br>a place to live.</h2><p class="sec-desc">Blogs, articles, and posts from the studio. Some live here. Some live elsewhere. One place to find them all.</p></div></div>
   <div class="writing-intro"><p><span class="writing-key-dot" aria-hidden="true"></span>Read a full piece here, or follow its preview to the original source.</p><div class="writing-browse-links"><a class="writing-browse writing-browse--primary" href="/writing/?format=blog">View all blogs <span aria-hidden="true">↗</span></a><a class="writing-browse" href="/writing/">Browse the reading room <span aria-hidden="true">↗</span></a></div></div>
-  ${controls('home-writing', false)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${posts.length ? 'Recent writing from the studio. The full collection is in the reading room.' : 'Three spaces ready. The first pieces are on their way.'}</p>
+  ${controls('home-writing', false)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${posts.length ? 'Recent writing from the studio. The full collection is in the reading room.' : 'Nothing published yet. The first pieces are on their way.'}</p>
   <div class="writing-grid">${cards(posts, true)}</div><div class="writing-empty" data-writing-empty hidden><h3>A little quiet here, for now.</h3><p>No pieces match this filter yet. Try another format.</p><button type="button" data-writing-reset>Show all writing</button></div>
   </div></section>`;
 }
@@ -158,7 +147,7 @@ function renderLibrary(catalog) {
   return layout({ title: 'The reading room', description: 'Blogs, articles, and LinkedIn posts from GhostWeb. Read full pieces here or follow previews to their original source.', canonical: `${catalog.siteUrl}/writing/`, image: `${catalog.siteUrl}/assets/writing/reading-room-social.png`, body: `
   <section class="writing-library wrap" data-writing-library><div class="writing-page-heading"><a class="writing-back" href="/">← Back to the studio</a><span class="writing-eyebrow">THE READING ROOM</span><h1>Words that found<br>their place.</h1><p>Blogs for the useful things. Articles for the deeper ones. Posts for the thoughts that should not stay in drafts.</p></div>
   <div class="writing-routes"><div><span class="writing-route-icon" aria-hidden="true">[ &nbsp; ]</span><div><h2>Stay for the whole piece.</h2><p>Full blogs and articles, hosted here. A quiet place to read, without a detour.</p></div></div><div><span class="writing-route-icon" aria-hidden="true">↗</span><div><h2>Follow the original.</h2><p>A cover, a short description, and a direct link to where the piece was first published.</p></div></div></div>
-  ${controls('library-writing', true)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${readingSummary(catalog.posts) || 'Nothing published yet. These spaces are ready for what comes next.'}</p><div class="writing-grid">${cards(catalog.posts, false)}</div><div class="writing-empty" data-writing-empty hidden><h2>No pieces on this shelf yet.</h2><p>Try another format, change where to read, or clear your search.</p><button type="button" data-writing-reset>Clear filters</button></div><noscript><p class="writing-noscript">All pieces are shown below without filters. JavaScript is not needed to read a post or follow its original source.</p></noscript></section>` });
+  ${controls('library-writing', true)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${readingSummary(catalog.posts) || 'Nothing published yet. The first pieces will appear here.'}</p><div class="writing-grid">${cards(catalog.posts, false)}</div><div class="writing-empty" data-writing-empty hidden><h2>No pieces on this shelf yet.</h2><p>Try another format, change where to read, or clear your search.</p><button type="button" data-writing-reset>Clear filters</button></div><noscript><p class="writing-noscript">All pieces are shown below without filters. JavaScript is not needed to read a post or follow its original source.</p></noscript></section>` });
 }
 
 export function renderPost(post, catalog, rendered) {

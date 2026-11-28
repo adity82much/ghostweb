@@ -258,9 +258,12 @@ class FrontendTests(unittest.TestCase):
         self.page.locator('#navLinks [data-goto="writing"]').click()
         expect(self.page.locator("#writingTitle")).to_be_visible()
         self.assertEqual(self.page.locator('#writing [data-format="blog"] .writing-card-title').count(), 3)
+        self.assertEqual(self.page.locator('#writing [data-writing-card]').count(), 3)
+        self.assertEqual(self.page.locator('#writing [data-state="placeholder"]').count(), 0)
         self.assertEqual(self.page.locator('#writing [data-state="placeholder"] a').count(), 0)
         self.page.locator('#writing [data-writing-filter="linkedin"]').click()
-        self.assertEqual(self.page.locator('#writing [data-writing-card]:visible').count(), 1)
+        self.assertEqual(self.page.locator('#writing [data-writing-card]:visible').count(), 0)
+        expect(self.page.locator('#writing [data-writing-empty]')).to_be_visible()
         expect(self.page.locator('#writing [data-writing-filter="linkedin"]')).to_have_attribute("aria-pressed", "true")
         self.page.locator('#writing .writing-browse[href="/writing/"]').click()
         expect(self.page).to_have_url(self.url + "/writing/")
@@ -287,6 +290,9 @@ class FrontendTests(unittest.TestCase):
         expect(self.page).to_have_url(self.url + '/writing/?format=blog')
         expect(self.page.locator('[data-writing-filter="blog"]')).to_have_attribute('aria-pressed', 'true')
         self.assertEqual(self.page.locator('[data-writing-card]:visible').count(), 3)
+        self.page.locator('[data-writing-filter="all"]').click()
+        self.assertEqual(self.page.locator('[data-writing-card]:visible').count(), 3)
+        self.assertEqual(self.page.locator('[data-state="placeholder"]').count(), 0)
 
     def test_sample_blog_has_three_images_and_600_to_1000_words(self):
         import re

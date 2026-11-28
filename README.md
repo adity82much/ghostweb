@@ -32,7 +32,7 @@ installs the locked dependency automatically. Never edit generated files in `dis
   illustrations, captions, cross-links, and a full hosted reader.
 - The earlier “Why do all the founders sound the same on LinkedIn?” remains a
   clearly labeled layout sample, noindexed and excluded from the sitemap.
-  Unfilled formats remain explicit coming-soon holders, not fake published work.
+  Only actual catalog entries are shown; empty formats do not add placeholder cards.
 - Catalog: `content/writing.json`. Hosted body files: `content/posts/*.md`.
 - Optional source metadata helper: `npm run import:og -- <https-url> <format>`.
 - Draft entries and Markdown sources are excluded from the deployed `dist` output.

@@ -17,12 +17,14 @@ async function output(t) {
   return path.join(temp, 'dist');
 }
 
-test('empty catalog generates honest, non-clickable holders for all three formats', async t => {
+test('empty catalog generates an honest empty state without placeholder cards', async t => {
   const outDir = await output(t); await build({ outDir, input: catalog([]) });
   const home = await readFile(path.join(outDir, 'index.html'), 'utf8');
   const library = await readFile(path.join(outDir, 'writing/index.html'), 'utf8');
-  assert.equal((home.match(/data-state="placeholder"/g) || []).length, 3);
-  assert.equal((library.match(/data-state="placeholder"/g) || []).length, 3);
+  assert.equal((home.match(/data-writing-card/g) || []).length, 0);
+  assert.equal((library.match(/data-writing-card/g) || []).length, 0);
+  assert.match(home, /Nothing published yet/);
+  assert.match(library, /Nothing published yet/);
   assert.doesNotMatch(library, /class="writing-card-title"/);
   assert.match(home, /data-goto="writing"/);
   assert.match(library, /name="description"/);
@@ -152,5 +154,9 @@ test('the homepage includes all three blog links rather than selecting one post 
   }
   assert.equal((writing.match(/class="writing-card-title"/g) || []).length, 3);
   assert.match(writing, /href="\/writing\/\?format=blog">View all blogs/);
-  assert.equal((writing.match(/data-state="placeholder"/g) || []).length, 2);
+  assert.equal((writing.match(/data-writing-card/g) || []).length, 3);
+  assert.doesNotMatch(writing, /data-state="placeholder"|Coming soon|Room for a longer read|A thought for the feed/);
+  const library = await readFile(path.join(outDir, 'writing/index.html'), 'utf8');
+  assert.equal((library.match(/data-writing-card/g) || []).length, 3);
+  assert.doesNotMatch(library, /data-state="placeholder"|Coming soon|Room for a longer read|A thought for the feed/);
 });

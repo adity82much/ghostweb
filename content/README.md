@@ -7,9 +7,9 @@ All three current blog tiles are directly accessible there, and **View all blogs
 opens the complete collection with the Blogs filter selected. Two guides are ready: **How a
 Ghostwriter Captures Your Voice in One 30-Minute Call** and **How to Build a Brand
 Voice for Your Business or Product**. Both contain three images total: one cover
-and two inline illustrations. The article and LinkedIn slots still say **Coming
-soon** and are not clickable. `/writing/` shows all the writing, with format
-buttons, search and a **Where to read** filter.
+and two inline illustrations. Article and LinkedIn placeholders have been removed;
+only the three existing blog entries are shown. `/writing/` shows all the writing,
+with format buttons, search and a **Where to read** filter.
 
 The earlier founder/LinkedIn sample remains a layout demonstration, not client work. Its page is marked
 `noindex` and excluded from the sitemap. The `_template.md` file remains only
@@ -133,7 +133,7 @@ normal image requests from visitors. Remote images use a no-referrer policy.
 | Field | Meaning |
 |---|---|
 | `siteUrl` (top level) | Public origin used for generated canonical links, OG URLs and sitemap. Currently the supplied Vercel domain. Change it if/when your custom domain becomes canonical; align the homepage's pre-existing canonical/structured-data settings too. |
-| `posts` (top level) | Array of entries; empty is supported and shows the coming-soon holders. |
+| `posts` (top level) | Array of entries; empty is supported and shows an empty-state message, not placeholder cards. |
 | `slug` | Unique lowercase letters/digits separated by hyphens; maximum 100 characters. |
 | `status` | Explicit `draft` or `published`. There is no automatic scheduling. |
 | `format` | `blog`, `article`, or `linkedin`. |
@@ -151,8 +151,8 @@ normal image requests from visitors. Remote images use a no-referrer policy.
 | `sourceUrl` | External tiles only: actual HTTPS original source, not an embed URL or tracking script. |
 
 Newest published dates appear first in the full Reading Room. The homepage shows
-up to six recent pieces across all formats, leaving an honest placeholder wherever
-a format has no published work yet. It never restricts the Blogs filter to one post.
+up to six recent pieces across all formats. Empty formats do not generate
+placeholder cards. It never restricts the Blogs filter to one post.
 
 ### Inline images and captions
 
