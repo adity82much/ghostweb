@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<rect width="1200" height="720" fill="#f0f3e8"/><text x="65" y="65" font-family="monospace" font-size="14" letter-spacing="2" fill="#4d673a">SAME CHARACTER. DIFFERENT SITUATIONS.</text>
+<rect x="65" y="124" width="1070" height="143" rx="13" fill="#e1ebd2" stroke="#c4d3b2"/><rect x="65" y="285" width="1070" height="143" rx="13" fill="#fffefa" stroke="#cbd7bd"/><rect x="65" y="446" width="1070" height="143" rx="13" fill="#1f3529"/>
+<g font-family="monospace" font-size="13" fill="#4d673a"><text x="95" y="166">MARKETING</text><text x="95" y="327">HELP</text><text x="95" y="488" fill="#c6d5a7">SERVICE ISSUE</text></g>
+<g font-family="Georgia,serif" font-size="24"><text x="95" y="211" fill="#617851">Inviting</text><text x="95" y="372" fill="#617851">Focused</text><text x="95" y="533" fill="#c6d5a7">Restrained</text></g>
+<path d="M290 151v89M290 312v89M290 473v89" stroke="#b3c79c"/>
+<g font-family="Georgia,serif" font-size="27" fill="#1f3529"><text x="322" y="182">“One place for the brief, the feedback,</text><text x="322" y="222">and the version everyone should use.”</text><text x="322" y="343">“Open the project, choose Files, then select</text><text x="322" y="383">the draft you want to share.”</text></g>
+<g font-family="Georgia,serif" font-size="27" fill="#f7f8f2"><text x="322" y="504">“Here’s what we know.</text><text x="322" y="544">Here’s what we are checking.”</text></g>
+<text x="65" y="650" font-family="monospace" font-size="12" fill="#6c805b">ILLUSTRATIVE COPY. VERIFY FEATURES AND INCIDENT FACTS BEFORE PUBLISHING.</text>
+</svg>

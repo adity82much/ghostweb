@@ -16,17 +16,20 @@
     function filter() {
       var query = search ? search.value.trim().toLocaleLowerCase() : "";
       var where = destination ? destination.value : "all";
-      var published = 0, upcoming = 0;
+      var published = 0, samples = 0, upcoming = 0;
       cards.forEach(function (card, index) {
         var visible = (format === "all" || card.dataset.format === format) &&
           (where === "all" || card.dataset.destination === where) && (!query || searchable[index].includes(query));
         card.hidden = !visible;
-        if (visible) { if (card.dataset.state === "published") { published++; } else { upcoming++; } }
+        if (visible) { if (card.dataset.state === "published") { published++; } else if (card.dataset.state === "sample") { samples++; } else { upcoming++; } }
       });
       buttons.forEach(function (button) { button.setAttribute("aria-pressed", String(button.dataset.writingFilter === format)); });
-      empty.hidden = published + upcoming > 0;
-      status.textContent = published ? published + " published " + (published === 1 ? "piece" : "pieces") + (upcoming ? " · " + upcoming + " coming-soon " + (upcoming === 1 ? "space" : "spaces") : "") :
-        upcoming ? "Nothing published yet · " + upcoming + " " + (upcoming === 1 ? "space" : "spaces") + " ready for what comes next." : "No pieces match these filters.";
+      empty.hidden = published + samples + upcoming > 0;
+      var counts = [];
+      if (published) { counts.push(published + " published " + (published === 1 ? "piece" : "pieces")); }
+      if (samples) { counts.push(samples + " sample " + (samples === 1 ? "article" : "articles")); }
+      if (upcoming && (published || samples)) { counts.push(upcoming + " coming-soon " + (upcoming === 1 ? "space" : "spaces")); }
+      status.textContent = counts.length ? counts.join(" · ") : upcoming ? "Nothing published yet · " + upcoming + " " + (upcoming === 1 ? "space" : "spaces") + " ready for what comes next." : "No pieces match these filters.";
     }
     buttons.forEach(function (button) { button.addEventListener("click", function () { format = button.dataset.writingFilter; filter(); }); });
     if (search) { search.addEventListener("input", filter); }

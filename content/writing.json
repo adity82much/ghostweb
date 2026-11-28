@@ -1,4 +1,51 @@
 {
   "siteUrl": "https://ghostweb-adv1.vercel.app",
-  "posts": []
+  "posts": [
+    {
+      "slug": "how-a-ghostwriter-captures-your-voice-in-30-minutes",
+      "status": "published",
+      "format": "blog",
+      "destination": "internal",
+      "title": "How a Ghostwriter Captures Your Voice in One 30-Minute Call",
+      "description": "How a focused 30-minute voice interview gives a ghostwriter a working brief: the questions, timed agenda, and feedback that make a draft sound like you.",
+      "author": "GhostWeb Studio",
+      "authorType": "Organization",
+      "publishedAt": "2026-11-29",
+      "content": "content/posts/how-a-ghostwriter-captures-your-voice-in-30-minutes.md",
+      "image": "/assets/writing/voice-interview/voice-call.png",
+      "imageAlt": "An editorial illustration connects a short conversation, a person's natural phrasing, and a first voice brief.",
+      "imageCaption": "The conversation supplies the raw material. The first draft tests how well the writer listened."
+    },
+    {
+      "slug": "how-to-build-a-brand-voice",
+      "status": "published",
+      "format": "blog",
+      "destination": "internal",
+      "title": "How to Build a Brand Voice for Your Business or Product",
+      "description": "Build a usable brand voice with three clear traits, practical writing rules, and real-message tests. Includes examples for marketing, help, and support.",
+      "author": "GhostWeb Studio",
+      "authorType": "Organization",
+      "publishedAt": "2026-11-29",
+      "content": "content/posts/how-to-build-a-brand-voice.md",
+      "image": "/assets/writing/brand-voice/brand-voice.png",
+      "imageAlt": "A brand's three voice principles stay stable while its tone adapts to marketing, help, and service messages.",
+      "imageCaption": "A steady voice does not mean every message should sound equally cheerful."
+    },
+    {
+      "slug": "why-founders-sound-the-same-on-linkedin",
+      "status": "published",
+      "sample": true,
+      "format": "blog",
+      "destination": "internal",
+      "title": "Why do all the founders sound the same on LinkedIn?",
+      "description": "The experience is usually not the problem. The packaging is. On templates, borrowed confidence, and finding a voice that actually sounds like you.",
+      "author": "GhostWeb Studio",
+      "authorType": "Organization",
+      "publishedAt": "2026-11-29",
+      "content": "content/posts/why-founders-sound-the-same-on-linkedin.md",
+      "image": "/assets/writing/founder-voice/linkedin-echo.png",
+      "imageAlt": "Three illustrated social posts repeat the same polished founder phrases under different bylines.",
+      "imageCaption": "Different bylines, the same voice. An original illustration for this sample article."
+    }
+  ]
 }

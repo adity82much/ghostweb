@@ -40,13 +40,15 @@ export function validateCatalog(catalog) {
     }
     // Drafts are deliberately not read, copied, indexed, or included in output.
     if (entry.status === 'draft') continue;
+    if (entry.sample !== undefined && typeof entry.sample !== 'boolean') throw new Error('sample must be true or false');
+    if (entry.authorType && !['Person', 'Organization'].includes(entry.authorType)) throw new Error('authorType must be Person or Organization');
     if (!entry.slug || !Object.hasOwn(FORMATS, entry.format) || !['internal', 'external'].includes(entry.destination)) throw new Error('Published entries need a slug, format and destination');
     const title = text(entry.title || entry.ogTitle, 'title', 180);
     const description = text(entry.ogDescription || entry.description, 'description', 500);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.publishedAt || '') || !Number.isFinite(Date.parse(entry.publishedAt)) || new Date(entry.publishedAt).toISOString().slice(0, 10) !== entry.publishedAt) throw new Error(`Invalid publishedAt for ${entry.slug}`);
     const image = entry.ogImage || entry.image || `/assets/writing/${entry.format}-cover.svg`;
     safeUrl(image, { local: true });
-    const post = { ...entry, title, description, image, imageAlt: entry.imageAlt || '', author: entry.author ? text(entry.author, 'author', 120) : '' };
+    const post = { ...entry, sample: entry.sample === true, title, description, image, imageAlt: entry.imageAlt || '', author: entry.author ? text(entry.author, 'author', 120) : '' };
     if (entry.destination === 'external') {
       post.sourceUrl = safeUrl(entry.sourceUrl);
       post.source = new URL(post.sourceUrl).hostname.replace(/^www\./, '');
@@ -68,6 +70,14 @@ export function renderMarkdown(markdown) {
   let headingCount = 0;
   const marked = new Marked({ gfm: true, breaks: false, renderer: {
     html({ text }) { return escape(text); },
+    paragraph({ tokens }) {
+      if (tokens.length === 1 && tokens[0].type === 'image') {
+        const image = this.parser.parseInline(tokens);
+        const caption = tokens[0].title;
+        return `<figure class="writing-inline-image">${image}${caption ? `<figcaption>${escape(caption)}</figcaption>` : ''}</figure>\n`;
+      }
+      return `<p>${this.parser.parseInline(tokens)}</p>\n`;
+    },
     heading({ tokens, depth, text }) {
       const id = `section-${++headingCount}`;
       const level = Math.max(2, depth);
@@ -92,11 +102,16 @@ const mark = '<svg class="mk" viewBox="0 0 34 34" aria-hidden="true"><path class
 const date = value => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
 const absolute = (site, value) => new URL(value, site).href;
 const socialImage = post => /\.svg(?:[?#]|$)/i.test(post.image) ? `/assets/writing/${post.format}-cover.png` : post.image;
+function readingSummary(posts) {
+  const published = posts.filter(post => !post.sample).length;
+  const samples = posts.length - published;
+  return [published ? `${published} published ${published === 1 ? 'piece' : 'pieces'}` : '', samples ? `${samples} sample ${samples === 1 ? 'article' : 'articles'}` : ''].filter(Boolean).join(' · ');
+}
 
 export function renderCard(post) {
   const external = post.destination === 'external';
-  return `<article class="writing-card" data-writing-card data-format="${escape(post.format)}" data-destination="${external ? 'external' : 'internal'}" data-state="published">
-  <div class="writing-cover"><img src="${escape(post.image)}" data-fallback="/assets/writing/${post.format}-cover.svg" width="1200" height="630" alt="${escape(post.imageAlt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="writing-location">${external ? 'Published elsewhere ↗' : 'On GhostWeb'}</span></div>
+  return `<article class="writing-card" data-writing-card data-format="${escape(post.format)}" data-destination="${external ? 'external' : 'internal'}" data-state="${post.sample ? 'sample' : 'published'}">
+  <div class="writing-cover"><img src="${escape(post.image)}" data-fallback="/assets/writing/${post.format}-cover.svg" width="1200" height="630" alt="${escape(post.imageAlt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="writing-location">${post.sample ? 'Sample article' : external ? 'Published elsewhere ↗' : 'On GhostWeb'}</span></div>
   <div class="writing-card-body"><div class="writing-meta"><span>${FORMATS[post.format]}</span><span aria-hidden="true">·</span><time datetime="${post.publishedAt}">${date(post.publishedAt)}</time></div>
   <h3><a class="writing-card-title" href="${escape(post.href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(post.title)}${external ? '<span class="sr-only"> (opens original source in a new tab)</span>' : ''}</a></h3>
   <p class="writing-description">${escape(post.description)}</p>
@@ -134,8 +149,8 @@ export function renderHomeSection(posts) {
   </div></section>`;
 }
 
-function layout({ title, description, canonical, image, body, structured, type = 'website' }) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} | GhostWeb</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${escape(canonical)}"><meta name="robots" content="index, follow"><meta name="theme-color" content="#f7f8f2"><meta property="og:type" content="${type}"><meta property="og:site_name" content="GhostWeb"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:image" content="${escape(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${escape(image)}"><link rel="icon" href="/assets/writing/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/design.css"><link rel="stylesheet" href="/writing.css"><script src="/writing.js" defer></script>${structured ? `<script type="application/ld+json">${json(structured)}</script>` : ''}</head>
+function layout({ title, description, canonical, image, body, structured, type = 'website', noindex = false }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} | GhostWeb</title><meta name="description" content="${escape(description)}"><link rel="canonical" href="${escape(canonical)}"><meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow'}"><meta name="theme-color" content="#f7f8f2"><meta property="og:type" content="${type}"><meta property="og:site_name" content="GhostWeb"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:image" content="${escape(image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${escape(image)}"><link rel="icon" href="/assets/writing/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/design.css"><link rel="stylesheet" href="/writing.css"><script src="/writing.js" defer></script>${structured ? `<script type="application/ld+json">${json(structured)}</script>` : ''}</head>
   <body class="writing-page"><a class="writing-skip" href="#main">Skip to content</a><header class="writing-nav"><div class="wrap"><a class="logo" href="/" aria-label="GhostWeb home">${mark}GhostWeb</a><nav aria-label="Primary"><a href="/writing/">Reading room</a><a href="/#services">The studio</a><a class="writing-nav-cta" href="/#start">Get a free sample <span aria-hidden="true">↗</span></a></nav></div></header><main id="main">${body}</main><footer class="writing-footer"><div class="wrap"><a class="logo" href="/">${mark}GhostWeb</a><p>Written in your voice. Scored before delivery.</p><a href="/#start">Have something worth saying? Let’s write it. <span aria-hidden="true">↗</span></a></div></footer></body></html>`;
 }
 
@@ -143,15 +158,15 @@ function renderLibrary(catalog) {
   return layout({ title: 'The reading room', description: 'Blogs, articles, and LinkedIn posts from GhostWeb. Read full pieces here or follow previews to their original source.', canonical: `${catalog.siteUrl}/writing/`, image: `${catalog.siteUrl}/assets/writing/reading-room-social.png`, body: `
   <section class="writing-library wrap" data-writing-library><div class="writing-page-heading"><a class="writing-back" href="/">← Back to the studio</a><span class="writing-eyebrow">THE READING ROOM</span><h1>Words that found<br>their place.</h1><p>Blogs for the useful things. Articles for the deeper ones. Posts for the thoughts that should not stay in drafts.</p></div>
   <div class="writing-routes"><div><span class="writing-route-icon" aria-hidden="true">[ &nbsp; ]</span><div><h2>Stay for the whole piece.</h2><p>Full blogs and articles, hosted here. A quiet place to read, without a detour.</p></div></div><div><span class="writing-route-icon" aria-hidden="true">↗</span><div><h2>Follow the original.</h2><p>A cover, a short description, and a direct link to where the piece was first published.</p></div></div></div>
-  ${controls('library-writing', true)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${catalog.posts.length ? `${catalog.posts.length} published ${catalog.posts.length === 1 ? 'piece' : 'pieces'}.` : 'Nothing published yet. These spaces are ready for what comes next.'}</p><div class="writing-grid">${cards(catalog.posts, false)}</div><div class="writing-empty" data-writing-empty hidden><h2>No pieces on this shelf yet.</h2><p>Try another format, change where to read, or clear your search.</p><button type="button" data-writing-reset>Clear filters</button></div><noscript><p class="writing-noscript">All pieces are shown below without filters. JavaScript is not needed to read a post or follow its original source.</p></noscript></section>` });
+  ${controls('library-writing', true)}<p class="writing-results" data-writing-results role="status" aria-live="polite">${readingSummary(catalog.posts) || 'Nothing published yet. These spaces are ready for what comes next.'}</p><div class="writing-grid">${cards(catalog.posts, false)}</div><div class="writing-empty" data-writing-empty hidden><h2>No pieces on this shelf yet.</h2><p>Try another format, change where to read, or clear your search.</p><button type="button" data-writing-reset>Clear filters</button></div><noscript><p class="writing-noscript">All pieces are shown below without filters. JavaScript is not needed to read a post or follow its original source.</p></noscript></section>` });
 }
 
 export function renderPost(post, catalog, rendered) {
   const canonical = `${catalog.siteUrl}${post.href}`;
   const toc = rendered.headings.length ? `<aside class="writing-toc" aria-label="In this piece"><p>IN THIS PIECE</p><ol>${rendered.headings.map(h => `<li><a href="#${h.id}">${escape(h.label)}</a></li>`).join('')}</ol></aside>` : '';
   const related = catalog.posts.filter(p => p.slug !== post.slug).slice(0, 3);
-  return layout({ title: post.title, description: post.description, canonical, image: absolute(catalog.siteUrl, socialImage(post)), type: 'article', structured: { '@context': 'https://schema.org', '@type': post.format === 'blog' ? 'BlogPosting' : 'Article', headline: post.title, description: post.description, datePublished: post.publishedAt, author: { '@type': 'Person', name: post.author }, image: absolute(catalog.siteUrl, socialImage(post)), mainEntityOfPage: canonical }, body: `
-  <article class="writing-article wrap"><header class="writing-article-heading"><a class="writing-back" href="/writing/">← All writing</a><div class="writing-meta"><span>${FORMATS[post.format]}</span><span>On GhostWeb</span></div><h1>${escape(post.title)}</h1><p class="writing-deck">${escape(post.description)}</p><div class="writing-byline"><span>By ${escape(post.author)}</span><time datetime="${post.publishedAt}">${date(post.publishedAt)}</time><span>${rendered.minutes} min read</span></div></header><figure class="writing-hero-image"><img src="${escape(post.image)}" data-fallback="/assets/writing/${post.format}-cover.svg" width="1200" height="630" alt="${escape(post.imageAlt)}" fetchpriority="high" referrerpolicy="no-referrer"></figure><div class="writing-reader">${toc}<div class="writing-prose">${rendered.html}<div class="writing-endnote"><span aria-hidden="true">[ &nbsp; ]</span><p>Thanks for reading.</p><a href="/writing/">Back to the reading room →</a></div></div></div></article>${related.length ? `<section class="writing-related wrap"><span class="writing-eyebrow">KEEP READING</span><h2>Something else worth your time.</h2><div class="writing-grid">${related.map(renderCard).join('')}</div></section>` : ''}` });
+  return layout({ title: post.title, description: post.description, canonical, image: absolute(catalog.siteUrl, socialImage(post)), type: 'article', noindex: post.sample, structured: { '@context': 'https://schema.org', '@type': post.format === 'blog' ? 'BlogPosting' : 'Article', headline: post.title, description: post.description, datePublished: post.publishedAt, author: { '@type': post.authorType || 'Person', name: post.author }, image: absolute(catalog.siteUrl, socialImage(post)), mainEntityOfPage: canonical }, body: `
+  <article class="writing-article wrap"><header class="writing-article-heading"><a class="writing-back" href="/writing/">← All writing</a><div class="writing-meta"><span>${FORMATS[post.format]}</span><span>${post.sample ? 'Sample article' : 'On GhostWeb'}</span></div><h1>${escape(post.title)}</h1><p class="writing-deck">${escape(post.description)}</p><div class="writing-byline"><span>By ${escape(post.author)}</span><time datetime="${post.publishedAt}">${date(post.publishedAt)}</time><span>${rendered.minutes} min read</span></div></header><figure class="writing-hero-image"><img src="${escape(post.image)}" data-fallback="/assets/writing/${post.format}-cover.svg" width="1200" height="630" alt="${escape(post.imageAlt)}" fetchpriority="high" referrerpolicy="no-referrer">${post.imageCaption ? `<figcaption>${escape(post.imageCaption)}</figcaption>` : ''}</figure>${post.sample ? '<p class="writing-sample-note" role="note"><span>LAYOUT SAMPLE</span> A reading-layout preview with three illustrations, not a client case study.</p>' : ''}<div class="writing-reader">${toc}<div class="writing-prose">${rendered.html}<div class="writing-endnote"><span aria-hidden="true">[ &nbsp; ]</span><p>Thanks for reading.</p><a href="/writing/">Back to the reading room →</a></div></div></div></article>${related.length ? `<section class="writing-related wrap"><span class="writing-eyebrow">KEEP READING</span><h2>Something else worth your time.</h2><div class="writing-grid">${related.map(renderCard).join('')}</div></section>` : ''}` });
 }
 
 export async function build({ root = ROOT, outDir = path.join(root, 'dist'), input } = {}) {
@@ -184,13 +199,13 @@ export async function build({ root = ROOT, outDir = path.join(root, 'dist'), inp
     await mkdir(path.join(outDir, 'writing', post.slug), { recursive: true });
     await writeFile(path.join(outDir, 'writing', post.slug, 'index.html'), renderPost(post, catalog, rendered.get(post.slug)));
   }
-  const urls = ['/', '/writing/', ...catalog.posts.filter(p => p.destination === 'internal').map(p => p.href)];
+  const urls = ['/', '/writing/', ...catalog.posts.filter(p => p.destination === 'internal' && !p.sample).map(p => p.href)];
   await writeFile(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(url => `<url><loc>${escape(catalog.siteUrl + url)}</loc></url>`).join('')}</urlset>`);
   await writeFile(path.join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${catalog.siteUrl}/sitemap.xml\n`);
   return { catalog, outDir };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { const result = await build(); console.log(`Built ${result.catalog.posts.length} published pieces → ${result.outDir}`); }
+  try { const result = await build(); console.log(`Built ${readingSummary(result.catalog.posts) || 'no published pieces'} → ${result.outDir}`); }
   catch (error) { console.error(`Writing build failed: ${error.message}`); process.exitCode = 1; }
 }

@@ -2,13 +2,18 @@
 
 ## What is ready now
 
-The homepage has three content holders: a blog, an article, and a LinkedIn post.
-They clearly say **Coming soon** and are not clickable. `/writing/` is the full
-Reading Room. It has format buttons, search, and a **Where to read** filter.
+The homepage has three content slots: a blog, an article, and a LinkedIn post.
+The blog slot shows the newest studio guide. Two guides are ready: **How a
+Ghostwriter Captures Your Voice in One 30-Minute Call** and **How to Build a Brand
+Voice for Your Business or Product**. Both contain three images total: one cover
+and two inline illustrations. The article and LinkedIn slots still say **Coming
+soon** and are not clickable. `/writing/` shows all the writing, with format
+buttons, search and a **Where to read** filter.
 
-There are **zero published posts** in the real catalog. No illustrative article
-has been passed off as real work. The source `_template.md` is only an authoring
-template and is not deployed.
+The earlier founder/LinkedIn sample remains a layout demonstration, not client work. Its page is marked
+`noindex` and excluded from the sitemap. The `_template.md` file remains only
+an authoring template and is not deployed. Local builds do not push anything to
+GitHub or Vercel; deployment uses the repository's connected Git workflow.
 
 ## Two ways to publish
 
@@ -138,12 +143,29 @@ normal image requests from visitors. Remote images use a no-referrer policy.
 | `imageAlt` | Optional meaningful alternative text; omit for a purely decorative cover. |
 | `publishedAt` | Actual publication date, `YYYY-MM-DD`. It labels/sorts a piece; it does not schedule publication. |
 | `author` | Required actual byline for a hosted piece; optional for an external tile. |
+| `authorType` | Optional `Person` (default) or `Organization`, used for the structured-data byline. |
+| `sample` | Optional boolean. `true` labels the card and reader as a layout sample, uses `noindex`, and excludes its page from the sitemap. It remains readable; this is not privacy protection. |
+| `imageCaption` | Optional visible caption beneath the hosted post's cover image. |
 | `content` | Hosted posts only: path to a Markdown file inside `content/posts/`. |
 | `sourceUrl` | External tiles only: actual HTTPS original source, not an embed URL or tracking script. |
 
 Newest published dates appear first in the full Reading Room. The homepage shows
 the newest published piece from each of the three formats, leaving an honest
 placeholder wherever that format has no published work yet.
+
+### Inline images and captions
+
+A standalone Markdown image becomes a full-width figure in the reading column.
+The optional quoted image title becomes a visible caption:
+
+```markdown
+![Describe what the image communicates](/assets/writing/my-image.png "A short visible caption.")
+```
+
+The sample uses **three images total**: one cover from the catalog, and two
+standalone images in the Markdown body. This is a sample layout choice, not a
+global upload limit. Keep actual images local when possible and provide useful
+alternative text.
 
 ## Build, preview and publish
 

@@ -254,17 +254,53 @@ class FrontendTests(unittest.TestCase):
         self.page.set_viewport_size({"width": 1440, "height": 1000})
         expect(self.page.locator("#mobileMenu")).not_to_be_visible()
 
-    def test_reading_room_holders_and_navigation(self):
+    def test_reading_room_cards_and_navigation(self):
         self.page.locator('#navLinks [data-goto="writing"]').click()
         expect(self.page.locator("#writingTitle")).to_be_visible()
-        self.assertEqual(self.page.locator('#writing [data-state="placeholder"]').count(), 3)
-        self.assertEqual(self.page.locator('#writing .writing-card a').count(), 0)
+        self.assertEqual(self.page.locator('#writing [data-writing-card]').count(), 3)
+        self.assertEqual(self.page.locator('#writing [data-state="placeholder"] a').count(), 0)
         self.page.locator('#writing [data-writing-filter="linkedin"]').click()
         self.assertEqual(self.page.locator('#writing [data-writing-card]:visible').count(), 1)
         expect(self.page.locator('#writing [data-writing-filter="linkedin"]')).to_have_attribute("aria-pressed", "true")
         self.page.locator('#writing .writing-browse').click()
         expect(self.page).to_have_url(self.url + "/writing/")
         expect(self.page.locator("h1")).to_contain_text("Words that found")
+
+    def test_sample_blog_has_three_images_and_600_to_1000_words(self):
+        import re
+        self.page.goto(self.url + "/writing/why-founders-sound-the-same-on-linkedin/", wait_until="networkidle")
+        expect(self.page.locator('h1')).to_have_text("Why do all the founders sound the same on LinkedIn?")
+        expect(self.page.locator('.writing-sample-note')).to_be_visible()
+        self.assertEqual(self.page.locator('.writing-article img').count(), 3)
+        self.assertEqual(self.page.locator('.writing-article figcaption').count(), 3)
+        self.page.locator('.writing-article img').evaluate_all('images => images.forEach(image => { image.loading = "eager"; })')
+        self.page.wait_for_function('Array.from(document.querySelectorAll(".writing-article img")).every(image => image.complete && image.naturalWidth > 0)')
+        for image in self.page.locator('.writing-article img').all():
+            self.assertTrue(image.get_attribute('alt'))
+        words = re.findall(r"\b[\w]+(?:[’'-][\w]+)*\b", self.page.locator('.writing-prose').inner_text())
+        self.assertGreaterEqual(len(words), 600)
+        self.assertLessEqual(len(words), 1000)
+        expect(self.page.locator('meta[name="robots"]')).to_have_attribute('content', 'noindex, follow')
+        for width in [320, 390, 768, 1440]:
+            self.page.set_viewport_size({"width": width, "height": 1000})
+            self.page.evaluate('window.scrollTo(0, 0)')
+            self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth'))
+            heading = self.page.locator('.writing-article-heading').bounding_box()
+            cover = self.page.locator('.writing-hero-image').bounding_box()
+            notice = self.page.locator('.writing-sample-note').bounding_box()
+            self.assertAlmostEqual(heading['x'], cover['x'], delta=1)
+            self.assertAlmostEqual(heading['width'], cover['width'], delta=1)
+            self.assertGreaterEqual(notice['y'], cover['y'] + cover['height'])
+            if width == 390:
+                image = self.page.locator('.writing-hero-image img').bounding_box()
+                self.assertLess(image['y'] + image['height'], 844, 'Mobile hero image should fit in the first screen')
+        directory = os.environ.get("GHOSTWEB_SCREENSHOTS")
+        if directory:
+            output = Path(directory)
+            output.mkdir(parents=True, exist_ok=True)
+            for label, width in [("sample-blog-desktop", 1440), ("sample-blog-mobile", 390)]:
+                self.page.set_viewport_size({"width": width, "height": 1000})
+                self.page.screenshot(path=str(output / f"{label}.png"), full_page=True)
 
     def test_section_rail_and_skip_link(self):
         rail_button = self.page.locator('#sectionRail [data-goto="quality"]')
@@ -276,6 +312,33 @@ class FrontendTests(unittest.TestCase):
         self.page.locator(".skip").focus()
         self.page.locator(".skip").press("Enter")
         expect(self.page.locator("#main")).to_be_focused()
+
+    def test_published_studio_guides_and_cross_links(self):
+        guides = [
+            ("how-a-ghostwriter-captures-your-voice-in-30-minutes", "How a Ghostwriter Captures Your Voice in One 30-Minute Call"),
+            ("how-to-build-a-brand-voice", "How to Build a Brand Voice for Your Business or Product"),
+        ]
+        for slug, title in guides:
+            with self.subTest(slug=slug):
+                self.page.goto(self.url + f"/writing/{slug}/", wait_until="networkidle")
+                expect(self.page.locator('h1')).to_have_text(title)
+                expect(self.page.locator('meta[name="robots"]')).to_have_attribute('content', 'index, follow')
+                self.assertEqual(self.page.locator('.writing-sample-note').count(), 0)
+                self.assertEqual(self.page.locator('.writing-article img').count(), 3)
+                self.assertEqual(self.page.locator('.writing-article figcaption').count(), 3)
+                self.page.locator('.writing-article img').evaluate_all('images => images.forEach(image => { image.loading = "eager"; })')
+                self.page.wait_for_function('Array.from(document.querySelectorAll(".writing-article img")).every(image => image.complete && image.naturalWidth > 0)')
+                for width in [320, 390, 768, 1440]:
+                    self.page.set_viewport_size({"width": width, "height": 1000})
+                    self.page.evaluate('window.scrollTo(0,0)')
+                    self.assertFalse(self.page.evaluate('document.documentElement.scrollWidth > innerWidth'))
+                    heading = self.page.locator('.writing-article-heading').bounding_box()
+                    cover = self.page.locator('.writing-hero-image').bounding_box()
+                    self.assertAlmostEqual(heading['x'], cover['x'], delta=1)
+                    self.assertAlmostEqual(heading['width'], cover['width'], delta=1)
+                other = next(s for s, _ in guides if s != slug)
+                self.page.locator(f'.writing-prose a[href="/writing/{other}/"]').click()
+                expect(self.page).to_have_url(self.url + f"/writing/{other}/")
 
     def test_responsive_layout_and_previews(self):
         for width in [320, 360, 390, 620, 768, 900, 1024, 1280, 1440, 1920]:

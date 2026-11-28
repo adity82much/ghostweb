@@ -26,8 +26,12 @@ installs the locked dependency automatically. Never edit generated files in `dis
   author/date/read time, contents links, canonical/OG/Twitter tags and Article JSON-LD.
 - External posts are image/description tiles linking directly to the original
   publication; no duplicate local article or unreliable browser-side OG fetch.
-- The real catalog is empty for now. The three non-clickable coming-soon cards
-  are explicit placeholders, not fake published work.
+- The catalog contains two practical studio guides: a 30-minute ghostwriting
+  voice interview and building a brand voice. Each has one cover and two inline
+  illustrations, captions, cross-links, and a full hosted reader.
+- The earlier “Why do all the founders sound the same on LinkedIn?” remains a
+  clearly labeled layout sample, noindexed and excluded from the sitemap.
+  Unfilled formats remain explicit coming-soon holders, not fake published work.
 - Catalog: `content/writing.json`. Hosted body files: `content/posts/*.md`.
 - Optional source metadata helper: `npm run import:og -- <https-url> <format>`.
 - Draft entries and Markdown sources are excluded from the deployed `dist` output.

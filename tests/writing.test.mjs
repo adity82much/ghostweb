@@ -88,3 +88,56 @@ test('builder refuses to overwrite source or an unrelated existing output direct
   const outDir = await output(t); await mkdir(path.join(outDir, 'user-work'), { recursive: true });
   await assert.rejects(build({ outDir, input: catalog([]) }), /not created by this builder/);
 });
+
+test('sample articles are clearly labeled, noindexed, and excluded from the sitemap', async t => {
+  const outDir = await output(t);
+  const sample = { ...internal, sample: true, author: 'GhostWeb Studio', authorType: 'Organization', imageCaption: 'A sample illustration.' };
+  await build({ outDir, input: catalog([sample]) });
+  const page = await readFile(path.join(outDir, 'writing/writing-test/index.html'), 'utf8');
+  const listing = await readFile(path.join(outDir, 'writing/index.html'), 'utf8');
+  const sitemap = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
+  assert.match(page, /content="noindex, follow"/); assert.match(page, /LAYOUT SAMPLE/);
+  const masthead = page.match(/<header class="writing-article-heading">([\s\S]*?)<\/header>/)[1];
+  assert.doesNotMatch(masthead, /writing-sample-note/);
+  assert.match(page, /"author":\{"@type":"Organization"/); assert.match(page, /<figcaption>A sample illustration/);
+  assert.match(listing, /data-state="sample"/); assert.match(listing, /1 sample article/);
+  assert.doesNotMatch(sitemap, /writing-test/);
+});
+
+test('standalone Markdown images render semantic figures and escaped captions', () => {
+  const rendered = renderMarkdown('Intro.\n\n![An accessible image](/assets/writing/blog-cover.png "A caption with <unsafe> text.")\n\nMore text.');
+  assert.match(rendered.html, /<figure class="writing-inline-image"><img/);
+  assert.match(rendered.html, /<figcaption>A caption with &lt;unsafe&gt; text.<\/figcaption>/);
+  assert.doesNotMatch(rendered.html, /<p><figure/);
+  assert.match(rendered.html, /<p>More text.<\/p>/);
+});
+
+test('both studio guides have 600–1000 words, three captioned images, indexing and working cross-links', async t => {
+  const input = JSON.parse(await readFile(path.join(ROOT, 'content/writing.json'), 'utf8'));
+  const slugs = ['how-a-ghostwriter-captures-your-voice-in-30-minutes', 'how-to-build-a-brand-voice'];
+  const outDir = await output(t); await build({ outDir, input });
+  const sitemap = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
+  for (const slug of slugs) {
+    const post = input.posts.find(p => p.slug === slug);
+    assert.ok(post && post.status === 'published' && !post.sample);
+    const markdown = await readFile(path.join(ROOT, post.content), 'utf8');
+    const prose = markdown.replace(/!\[[^\]]*\]\([^\n]*\)/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+    const words = prose.match(/\b[\w]+(?:[’'-][\w]+)*\b/g) || [];
+    assert.ok(words.length >= 600 && words.length <= 1000, `${slug}: ${words.length} words`);
+    assert.ok(post.description.length <= 160);
+    const html = await readFile(path.join(outDir, 'writing', slug, 'index.html'), 'utf8');
+    const article = html.match(/<article class="writing-article wrap">([\s\S]*?)<\/article>/)[1];
+    assert.equal((article.match(/<img\s/g) || []).length, 3);
+    assert.equal((article.match(/<figcaption>/g) || []).length, 3);
+    assert.equal((article.match(/<h1>/g) || []).length, 1);
+    assert.match(html, /name="robots" content="index, follow"/);
+    assert.doesNotMatch(article, /writing-sample-note/);
+    assert.match(sitemap, new RegExp(slug));
+    const other = slugs.find(s => s !== slug);
+    assert.ok(article.includes(`href="/writing/${other}/"`));
+    for (const match of article.matchAll(/<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"/g)) {
+      assert.ok(match[2], 'Every guide image needs meaningful alternative text');
+      assert.ok((await readFile(path.join(outDir, match[1]))).length > 0);
+    }
+  }
+});
