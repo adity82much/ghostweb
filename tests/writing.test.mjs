@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile, readdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { ROOT, build, validateCatalog, renderMarkdown, renderCard, safeUrl } from '../scripts/build-writing.mjs';
+import { parseMetadata } from '../scripts/import-og.mjs';
+
+const internal = { slug: 'writing-test', status: 'published', format: 'blog', destination: 'internal', title: 'A clear argument', description: 'A real test of the hosted reading experience.', publishedAt: '2026-11-24', author: 'Test Writer', content: 'content/posts/_template.md' };
+const external = { slug: 'external-test', status: 'published', format: 'linkedin', destination: 'external', title: 'A point of view', ogDescription: 'The original source description.', ogImage: 'https://images.example.com/cover.jpg', publishedAt: '2026-11-25', sourceUrl: 'https://www.linkedin.com/posts/example' };
+const catalog = posts => ({ siteUrl: 'https://ghostweb-adv1.vercel.app', posts });
+
+async function output(t) {
+  const base = path.join(os.tmpdir(), 'opencode'); await mkdir(base, { recursive: true });
+  const temp = await mkdtemp(path.join(base, 'ghostweb-writing-test-'));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  return path.join(temp, 'dist');
+}
+
+test('empty catalog generates honest, non-clickable holders for all three formats', async t => {
+  const outDir = await output(t); await build({ outDir, input: catalog([]) });
+  const home = await readFile(path.join(outDir, 'index.html'), 'utf8');
+  const library = await readFile(path.join(outDir, 'writing/index.html'), 'utf8');
+  assert.equal((home.match(/data-state="placeholder"/g) || []).length, 3);
+  assert.equal((library.match(/data-state="placeholder"/g) || []).length, 3);
+  assert.doesNotMatch(library, /class="writing-card-title"/);
+  assert.match(home, /data-goto="writing"/);
+  assert.match(library, /name="description"/);
+});
+
+test('build creates hosted HTML, source tiles, canonical/OG tags and a sitemap, but never drafts', async t => {
+  const outDir = await output(t);
+  await build({ outDir, input: catalog([internal, external, { slug: 'private-draft', status: 'draft', title: 'DO NOT SHIP THIS DRAFT', content: 'content/posts/not-present.md' }]) });
+  const page = await readFile(path.join(outDir, 'writing/writing-test/index.html'), 'utf8');
+  const listing = await readFile(path.join(outDir, 'writing/index.html'), 'utf8');
+  const sitemap = await readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
+  assert.match(page, /Opening paragraph/); assert.match(page, /application\/ld\+json/);
+  assert.match(page, /og:type" content="article/); assert.match(page, /blog-cover.png/);
+  assert.match(page, /href="https:\/\/ghostweb-adv1.vercel.app\/writing\/writing-test\/"/);
+  assert.match(listing, /href="https:\/\/www.linkedin.com\/posts\/example" target="_blank" rel="noopener noreferrer"/);
+  assert.match(listing, /The original source description/); assert.match(listing, /images.example.com\/cover.jpg/);
+  assert.doesNotMatch(listing, /DO NOT SHIP/); assert.doesNotMatch(sitemap, /external-test|private-draft/);
+  assert.match(sitemap, /writing-test/);
+  const files = await readdir(outDir); assert.ok(!files.includes('content')); assert.ok(!files.includes('node_modules')); assert.ok(!files.includes('tests'));
+  await assert.rejects(readFile(path.join(outDir, 'writing/private-draft/index.html')));
+  // Unpublishing removes an old generated page on the next build.
+  await build({ outDir, input: catalog([]) });
+  await assert.rejects(readFile(path.join(outDir, 'writing/writing-test/index.html')));
+});
+
+test('published entries are validated, safely linked and sorted newest first', () => {
+  const valid = validateCatalog(catalog([internal, external]));
+  assert.equal(valid.posts[0].slug, external.slug); assert.equal(valid.posts[1].href, '/writing/writing-test/');
+  assert.throws(() => validateCatalog(catalog([internal, internal])), /duplicate/);
+  assert.throws(() => validateCatalog(catalog([{ ...external, sourceUrl: 'javascript:alert(1)' }])));
+  assert.throws(() => validateCatalog(catalog([{ ...internal, publishedAt: '2026-02-30' }])));
+  assert.throws(() => validateCatalog(catalog([{ ...internal, author: '' }])));
+  assert.throws(() => validateCatalog(catalog([{ ...internal, status: 'scheduled' }])));
+  assert.throws(() => validateCatalog(catalog([{ ...internal, slug: '../outside' }])));
+});
+
+test('unsafe links and raw HTML in Markdown cannot become executable markup', () => {
+  const result = renderMarkdown('Opening paragraph.\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\n[unsafe](javascript:alert(1))\n\n## A heading\n\n#### Small heading\n\n## Another heading\n\n[good](https://example.com)');
+  assert.doesNotMatch(result.html, /<script|<img src=x|href="javascript:/);
+  assert.match(result.html, /&lt;script&gt;/); assert.match(result.html, /href="https:\/\/example.com"/);
+  assert.equal(new Set([...result.html.matchAll(/id="(section-\d+)"/g)].map(m => m[1])).size, 3);
+  assert.equal(result.headings.length, 2);
+});
+
+test('cards escape source-controlled titles, descriptions and image attributes', () => {
+  const post = validateCatalog(catalog([{ ...external, title: '<script>alert(1)</script>', ogDescription: '" onmouseover="bad', imageAlt: '" onerror="bad' }])).posts[0];
+  const card = renderCard(post);
+  assert.doesNotMatch(card, /<script>/); assert.match(card, /&lt;script&gt;/); assert.match(card, /alt="&quot; onerror=&quot;bad"/);
+});
+
+test('URL validation rejects credentialed, protocol-relative and executable targets', () => {
+  for (const value of ['http://example.com', 'javascript:alert(1)', 'https://user:password@example.com', '//example.com', '/\\evil.example']) assert.throws(() => safeUrl(value, { local: true }));
+  assert.equal(safeUrl('/assets/writing/blog-cover.svg', { local: true }), '/assets/writing/blog-cover.svg');
+});
+
+test('OG parser supports either attribute order, entities and relative images', () => {
+  const html = `<title>Fallback title</title><meta content="An argument &amp; evidence" property="og:title"><meta property='og:description' content='Useful &quot;notes&quot; &gt; filler'><meta content="/cover.jpg" property="og:image"><meta property="article:published_time" content="2026-11-24T10:00:00Z">`;
+  assert.deepEqual(parseMetadata(html, 'https://source.example/post'), { title: 'An argument & evidence', description: 'Useful "notes" > filler', image: 'https://source.example/cover.jpg', publishedAt: '2026-11-24' });
+});
+
+test('builder refuses to overwrite source or an unrelated existing output directory', async t => {
+  await assert.rejects(build({ root: ROOT, outDir: ROOT, input: catalog([]) }), /must not overwrite/);
+  const outDir = await output(t); await mkdir(path.join(outDir, 'user-work'), { recursive: true });
+  await assert.rejects(build({ outDir, input: catalog([]) }), /not created by this builder/);
+});

@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import threading
 import unittest
+import subprocess
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -27,8 +28,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
 class FrontendTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        subprocess.run(["node", "scripts/build-writing.mjs"], cwd=ROOT, check=True, capture_output=True, text=True)
         cls.server = ThreadingHTTPServer(
-            ("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT))
+            ("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT / "dist"))
         )
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
@@ -137,7 +139,7 @@ class FrontendTests(unittest.TestCase):
         toggle.click()
         expect(toggle).to_have_attribute("aria-expanded", "true")
         chapters = self.page.locator("#readingChapters button")
-        self.assertEqual(chapters.count(), 7)
+        self.assertEqual(chapters.count(), 8)
         expect(self.page.locator('#readingChapters [data-goto="quality"]')).to_have_attribute(
             "aria-current", "location"
         )
@@ -252,6 +254,18 @@ class FrontendTests(unittest.TestCase):
         self.page.set_viewport_size({"width": 1440, "height": 1000})
         expect(self.page.locator("#mobileMenu")).not_to_be_visible()
 
+    def test_reading_room_holders_and_navigation(self):
+        self.page.locator('#navLinks [data-goto="writing"]').click()
+        expect(self.page.locator("#writingTitle")).to_be_visible()
+        self.assertEqual(self.page.locator('#writing [data-state="placeholder"]').count(), 3)
+        self.assertEqual(self.page.locator('#writing .writing-card a').count(), 0)
+        self.page.locator('#writing [data-writing-filter="linkedin"]').click()
+        self.assertEqual(self.page.locator('#writing [data-writing-card]:visible').count(), 1)
+        expect(self.page.locator('#writing [data-writing-filter="linkedin"]')).to_have_attribute("aria-pressed", "true")
+        self.page.locator('#writing .writing-browse').click()
+        expect(self.page).to_have_url(self.url + "/writing/")
+        expect(self.page.locator("h1")).to_contain_text("Words that found")
+
     def test_section_rail_and_skip_link(self):
         rail_button = self.page.locator('#sectionRail [data-goto="quality"]')
         rail_button.click()
@@ -272,7 +286,7 @@ class FrontendTests(unittest.TestCase):
                     "document.documentElement.scrollWidth > window.innerWidth"
                 )
                 self.assertFalse(overflow, f"Horizontal page overflow at {width}px")
-                for selector in ["#heroTitle", ".draft", ".form-card"]:
+                for selector in ["#heroTitle", ".draft", ".form-card", "#writing .writing-grid"]:
                     box = self.page.locator(selector).bounding_box()
                     self.assertGreaterEqual(box["x"], -2)
                     self.assertLessEqual(box["x"] + box["width"], width + 2)
