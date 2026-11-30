@@ -7,6 +7,7 @@
 <meta name="description" content="GhostWeb writes LinkedIn posts, blogs, articles, newsletters, SEO pages and technical documentation in your voice. Every piece ships with a quality scorecard. First sample is free.">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <meta name="theme-color" content="#F7F8F2">
+<script src="/theme.js"></script>
 <link rel="canonical" href="https://ghostweb.studio/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GhostWeb">
@@ -400,6 +401,11 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;background:var(--pape
     </nav>
     <div class="nav-right">
       <button type="button" data-goto="start" class="btn btn-sm nav-cta">Free sample</button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" hidden>
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></svg>
+        <span data-theme-label>Light</span>
+      </button>
       <button class="burger" id="burger" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
         <span></span><span></span><span></span>
       </button>
@@ -1321,7 +1327,7 @@ Both of them treated the scope as a suggestion. The price was never the problem.
     if(!ticking){ ticking = true; window.requestAnimationFrame(frame); }
   }, {passive:true});
   window.addEventListener("resize", function(){
-    if(window.innerWidth > 1040){ closeMenu(); }
+    if(window.innerWidth > 1200){ closeMenu(); }
     resyncFaq(); frame();
   });
   if(document.fonts){ document.fonts.ready.then(resyncFaq); }

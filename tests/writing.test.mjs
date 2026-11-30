@@ -160,3 +160,15 @@ test('the homepage includes all three blog links rather than selecting one post 
   assert.equal((library.match(/data-writing-card/g) || []).length, 3);
   assert.doesNotMatch(library, /data-state="placeholder"|Coming soon|Room for a longer read|A thought for the feed/);
 });
+
+test('every page ships the shared early theme initializer and accessible toggle', async t => {
+  const outDir = await output(t);
+  await build({ outDir, input: catalog([internal]) });
+  assert.equal(await readFile(path.join(outDir, 'theme.js'), 'utf8'), await readFile(path.join(ROOT, 'theme.js'), 'utf8'));
+  for (const file of ['index.html', 'writing/index.html', 'writing/writing-test/index.html']) {
+    const html = await readFile(path.join(outDir, file), 'utf8');
+    assert.ok(html.indexOf('<script src="/theme.js"></script>') < html.indexOf('<link rel="stylesheet"'));
+    assert.equal((html.match(/data-theme-toggle/g) || []).length, 1);
+    assert.match(html, /data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" hidden/);
+  }
+});

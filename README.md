@@ -45,14 +45,20 @@ only build dependency; no extra backend, CMS, database, API key or Redis is need
 
 ## Design
 
-- Warm ivory, sage, and forest green, with just two type families: Source Serif 4
+- Two polished themes: warm ivory, sage, and forest green in light mode; midnight
+  navy surfaces, soft mint accents, and green hairlines in dark mode. A top-right
+  Light/Dark button works on the homepage, Reading Room, and every article.
+  The choice is saved locally and synchronized across tabs; until a visitor chooses,
+  the site follows their device theme. A small head script applies it before paint.
+- Just two type families: Source Serif 4
   for all writing/headings, and the original Space Mono for the animated wordmark
   and interface controls. The original bracket/caret SVG and its blink are restored.
 - Manuscript-folder tabs, rolling quality/live word counters, a seekable process
   player, an expandable reading index, reply-style FAQ, and a wide-screen minimap.
 - Native CSS/JavaScript rather than React, WebGL, or animation dependencies.
 - Keyboard navigation, reduced-motion support, and mobile layouts down to 320px.
-- `index.html` retains the structural baseline; `design.css` owns the new theme.
+- `index.html` retains the structural baseline; `design.css` owns both theme palettes
+  and shared surface/control tokens; `theme.js` handles the saved preference.
 
 Google Fonts is the only external visual resource; system font fallbacks remain
 available when it cannot be reached. The RareUI interactions are original native
@@ -80,6 +86,11 @@ play/pause/seek, expandable chapter navigation, and ten viewport widths from
 source-image fallback, combined filters, no-JavaScript reading, metadata and draft
 exclusion. Browser-test content is built only into a temporary directory and is
 never added to the real catalog.
+
+Theme checks cover both palettes across twelve widths (320–1920px), keyboard
+switching, pre-paint initialization, device settings, reload/page persistence,
+cross-tab synchronization, blocked storage, dark interactive surfaces, no-JavaScript
+fallbacks, and WCAG AA text contrast for the shared semantic color pairs.
 
 ### Interaction references
 
