@@ -163,6 +163,7 @@ button.logo { padding: 0; border: 0; background: none; }
 .btn-ghost:hover { background: var(--paper-deep); color: var(--ink-strong); border-color: var(--accent-line); }
 .btn-sm { min-height: 42px; padding: 10px 14px; gap: 14px; font-size: 12px; }
 .theme-toggle { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; background: transparent; color: var(--ink-strong); font: 400 12px/1 var(--body); white-space: nowrap; }
+.js .theme-toggle[hidden] { display: inline-flex !important; visibility: hidden; pointer-events: none; }
 .theme-toggle:hover { background: var(--paper-deep); }
 .theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .theme-moon, [data-theme="dark"] .theme-sun { display: none; }
@@ -529,6 +530,7 @@ html:not(.js) .faq-a { max-height: none; }
   :root { --gut: 20px; }
   .hero h1 { font-size: 46px; }
   .hero-cta .btn { gap: 10px; font-size: 12px; padding-inline: 12px; }
+  .hero-cta { display: grid; grid-template-columns: 1fr; }
   .draft { padding: 20px; }
   .draft-top { font-size: 9px; }
   .draft-body { min-height: 300px; }

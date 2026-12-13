@@ -265,6 +265,25 @@ class FrontendTests(unittest.TestCase):
         finally:
             context.close()
 
+    def test_enhanced_controls_do_not_move_the_header_or_library(self):
+        for route in ["/", "/writing/"]:
+            self.page.goto(self.url + route, wait_until="networkidle")
+            result = self.page.evaluate("""() => {
+                const toggle = document.querySelector('[data-theme-toggle]');
+                const controls = document.querySelector('[data-writing-controls]');
+                const results = document.querySelector('[data-writing-results]');
+                const before = {nav:toggle.getBoundingClientRect().left,
+                                results:results.getBoundingClientRect().top};
+                toggle.hidden = true;
+                controls.hidden = true;
+                const hidden = {nav:toggle.getBoundingClientRect().left,
+                                results:results.getBoundingClientRect().top};
+                toggle.hidden = false;
+                controls.hidden = false;
+                return {before, hidden};
+            }""")
+            self.assertEqual(result["before"], result["hidden"])
+
     def test_form_existing_validation_and_confirmation(self):
         self.page.locator("#sendBtn").click()
         for error in ["eName", "eEmail", "ePick"]:

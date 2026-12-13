@@ -1,6 +1,7 @@
 /* The reading room uses exactly the same font, grid, and surface system. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 [data-writing-card][hidden], [data-writing-empty][hidden], [data-writing-controls][hidden] { display: none !important; }
+.js [data-writing-controls][hidden] { display: block !important; visibility: hidden; }
 .writing-section { background: var(--paper); }
 .writing-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--rule-soft); }
 .writing-intro p { display: flex; align-items: center; gap: 10px; color: var(--ink-mute); font-size: 13px; line-height: 1.8; margin: 0; }
