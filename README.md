@@ -50,38 +50,25 @@ only build dependency; no extra backend, CMS, database, API key or Redis is need
   Light/Dark button works on the homepage, Reading Room, and every article.
   The choice is saved locally and synchronized across tabs; until a visitor chooses,
   the site follows their device theme. A small head script applies it before paint.
-- Rare UI's font families: Inter for body text, Cal Sans for display headings,
-  Geist Mono for small labels/wordmark, and self-hosted Open Runde for rounded
-  component interfaces. Source Serif 4 remains for manuscript previews and
-  long-form article reading. The bracket/caret SVG and blink are preserved.
-- Manuscript-folder tabs, rolling quality/live word counters, a seekable process
-  player, an expandable reading index, reply-style FAQ, and a wide-screen minimap.
+- One self-hosted font family: Open Runde, as used in Rare UI's component
+  interfaces. Regular, medium, and semibold weights provide hierarchy without
+  mixing unrelated display, serif, and monospace styles. No Google Fonts calls.
+- A shared two-column grid, consistent section spacing, readable 14–17px body
+  text, restrained tracking, and stable sample previews. The complete hero sample
+  is readable at first paint, including without JavaScript.
+- Service tabs, rolling quality/live word counters, a seekable process player,
+  an expandable reading index, accessible single-open FAQ, and a wide-screen minimap.
 - Native CSS/JavaScript rather than React, WebGL, or animation dependencies.
 - Keyboard navigation, reduced-motion support, and mobile layouts down to 320px.
-- `index.html` retains the structural baseline; `design.css` owns both theme palettes
-  and shared surface/control tokens; `theme.js` handles the saved preference.
+- `design.css` is the single source for the studio layout, typography, both theme
+  palettes, and shared control tokens. The old competing inline stylesheet has
+  been removed. `writing.css` styles the library and readers on the same system;
+  `theme.js` handles the saved preference.
 
-Google Fonts is the only external visual resource; system font fallbacks remain
-available when it cannot be reached. The RareUI interactions are original native
-adaptations, not imported React components.
+Fonts and visual assets are self-hosted. The RareUI interactions are original
+native adaptations, not imported React components. The site has no AI chat,
+prompt composer, or template-brief playground.
 
-### Studio playground
-
-`playground.js` adapts Rare UI's Prompt Box, Model Picker (as a format picker),
-Inline AI Status, Streaming Response, and Task List. It builds a **local,
-template-based writing brief**, with suggestions, stop/replay, clipboard copying,
-and an explicit action to append the brief to the existing sample-request form.
-No AI API, storage, analytics, credentials, or backend is involved.
-Reduced-motion users see the full brief immediately. User text is rendered only
-as text, never HTML. The message-thread FAQ supports one reply at a time and
-keyboard navigation. Both themes and mobile layouts share the same tokens.
-
-Reference components: [Prompt Box](https://rareui.com/components/promptbox),
-[Model Picker](https://rareui.com/components/modelpicker),
-[Inline AI Status](https://rareui.com/components/aistatus),
-[Streaming Response](https://rareui.com/components/streamingresponse),
-[Task List](https://rareui.com/components/tasklist), and
-[FAQ](https://rareui.com/components/faq).
 Copyright (c) 2026 Swami Malode. See [third-party notices](THIRD_PARTY_NOTICES.md)
 for Rare UI's license and the Open Runde font license.
 
@@ -101,7 +88,7 @@ Playwright's Chromium, set `GHOSTWEB_BROWSER_CHANNEL=chrome`. Optionally set
 
 Coverage includes service tabs, name propagation, SEO previews, tone controls,
 FAQs, mobile navigation, the section minimap, form validation, reduced motion,
-the typing animation, the restored logo, type consistency, number wheels, process
+the immediately readable hero, the restored logo, type consistency, number wheels, process
 play/pause/seek, expandable chapter navigation, and ten viewport widths from
 320px to 1920px. Reading Room tests also cover hosted readers, external navigation,
 source-image fallback, combined filters, no-JavaScript reading, metadata and draft
@@ -118,8 +105,8 @@ fallbacks, and WCAG AA text contrast for the shared semantic color pairs.
 The native interactions adapt these [RareUI](https://www.rareui.com/) designs
 for GhostWeb's existing static page, rather than importing their React code:
 
-- [Folder](https://rareui.com/components/foldercomponent): lifted manuscript
-  pages and file-tab transitions.
+- [Folder](https://rareui.com/components/foldercomponent): the subtle manuscript
+  depth and transitions between service samples.
 - [Scroll Progress](https://rareui.com/components/scrollprogressindicator): a
   reading-progress pill that expands into an accessible chapter index.
 - [Animated Counter](https://rareui.com/components/animatedcounter): directional
@@ -127,7 +114,7 @@ for GhostWeb's existing static page, rather than importing their React code:
 - [Step Player](https://rareui.com/components/stepplayer): seekable stages with
   play, pause, and replay. Playback is opt-in and pauses offscreen.
 - [Proximity Sidebar](https://rareui.com/components/proximitysidebar) and
-  [FAQ](https://rareui.com/components/faq): section tracking and reply bubbles.
+  [FAQ](https://rareui.com/components/faq): section tracking and single-open answers.
 
 ## Existing form behavior
 

@@ -10,11 +10,6 @@ The Rare UI name, logo, and site design are not used as GhostWeb branding.
 
 References:
 
-- Prompt Box: `components/ui/prompt-box.tsx`
-- Model Picker (adapted as a writing-format picker): `components/ui/model-picker.tsx`
-- Inline AI Status: `components/ui/ai-status.tsx`
-- Streaming Response: `components/ui/streaming-response.tsx`
-- Task List: `components/ui/task-list.tsx`
 - FAQ: `components/ui/faq.tsx`
 - Earlier folder, progress, counter, player, and proximity interactions:
   see the references in README.md.
@@ -57,11 +52,7 @@ SOFTWARE.
 
 ## Typography
 
-Rare UI's `app/layout.tsx` and `app/globals.css` identify Inter as the body font,
-Cal Sans as a display font, Geist Mono as the monospace font, and Open Runde for
-rounded component interfaces. GhostWeb uses these same font families, while
-retaining Source Serif 4 for manuscript previews and long-form reading.
-
-Inter, Cal Sans, Geist Mono, and Source Serif 4 load via Google Fonts.
-Open Runde WOFF2 files are self-hosted in `assets/fonts/`, with their SIL Open
-Font License in `assets/fonts/OFL-OpenRunde.txt`.
+GhostWeb uses Open Runde, the rounded interface font identified in Rare UI's
+`app/layout.tsx`, throughout the site. Regular, medium, and semibold WOFF2 files
+are self-hosted in `assets/fonts/`, with their SIL Open Font License in
+`assets/fonts/OFL-OpenRunde.txt`. There are no external font services.

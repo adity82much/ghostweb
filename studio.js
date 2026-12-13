@@ -14,8 +14,8 @@
     element.animate(frames, options || {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"});
   }
 
-  /* File tabs lift a new manuscript into view. Existing tab semantics and
-     keyboard behavior stay in index.html; this only supplies the transition. */
+  /* A brief crossfade connects samples without sliding or rotating the copy.
+     Existing tab semantics and keyboard behavior stay in index.html. */
   var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
   var previousPanel = 0;
   var pageObserver = new MutationObserver(function (records) {
@@ -24,18 +24,10 @@
       if (panel.hidden) { return; }
       var next = panels.indexOf(panel);
       if (next === previousPanel) { return; }
-      var direction = next > previousPanel ? 1 : -1;
       animate(panel, [
-        {opacity: .55, transform: "translateX(" + direction * 12 + "px)"},
-        {opacity: 1, transform: "translateX(0)"}
-      ]);
-      var preview = panel.querySelector(".mock, .serp");
-      if (preview) {
-        animate(preview, [
-          {transform: "translateY(10px) rotate(" + direction * .8 + "deg)"},
-          {transform: "translateY(0) rotate(0)"}
-        ], {duration: 480, easing: "cubic-bezier(.22,1,.36,1)"});
-      }
+        {opacity: .65},
+        {opacity: 1}
+      ], {duration: 220, easing: "ease-out"});
       previousPanel = next;
     });
   });
@@ -204,7 +196,7 @@
       if (i === active) { button.setAttribute("aria-current", "location"); }
       else { button.removeAttribute("aria-current"); }
     });
-    var editing = document.activeElement && document.activeElement.closest(".form-card, .lab-workspace");
+    var editing = document.activeElement && document.activeElement.closest(".form-card");
     index.hidden = !!editing || (scrollY < 200 && toggle.getAttribute("aria-expanded") !== "true");
     queued = false;
   }

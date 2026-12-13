@@ -114,19 +114,14 @@ class FrontendTests(unittest.TestCase):
         expect(self.page.locator("#vWords")).to_have_attribute("aria-label", "79")
 
     def test_restored_logo_and_consistent_typography(self):
-        # The studio now matches Rare UI's actual font families; manuscripts
-        # deliberately retain an editorial serif instead of the display face.
-        self.assertIn("Cal Sans", self.page.locator("h1").evaluate("el => getComputedStyle(el).fontFamily"))
-        self.assertIn("Inter", self.page.locator("body").evaluate("el => getComputedStyle(el).fontFamily"))
-        for selector in [".draft-body", ".voice-text"]:
-            self.assertIn("Source Serif 4", self.page.locator(selector).first.evaluate(
-                "el => getComputedStyle(el).fontFamily"))
-        mono = self.page.locator(".logo").first.evaluate("el => getComputedStyle(el).fontFamily")
-        self.assertIn("Geist Mono", mono)
-        for selector in [".btn", ".tab", ".faq-q", ".prompt-box textarea"]:
+        # One locally hosted family throughout, including samples and controls.
+        for selector in ["body", "h1", "h2", "h3", ".draft-body", ".voice-text",
+                         ".logo", ".btn", ".tab", ".faq-q"]:
             self.assertIn("Open Runde", self.page.locator(selector).first.evaluate(
                 "el => getComputedStyle(el).fontFamily"))
         self.assertTrue(self.page.evaluate('document.fonts.check("14px \\"Open Runde\\"")'))
+        self.assertEqual(self.page.locator('link[href*="fonts.googleapis"]').count(), 0)
+        self.assertEqual(self.page.locator("#studioLab, #briefForm, .prompt-box").count(), 0)
         caret = self.page.locator(".logo .mk-caret").first
         self.assertEqual(caret.evaluate("el => getComputedStyle(el).animationName"), "none")
         self.page.emulate_media(reduced_motion="no-preference")
@@ -236,119 +231,39 @@ class FrontendTests(unittest.TestCase):
         questions.nth(1).press("End")
         expect(questions.last).to_be_focused()
 
-    def test_playground_format_picker_keyboard_and_outside_click(self):
-        trigger = self.page.locator("#formatTrigger")
-        trigger.click()
-        expect(self.page.locator('#formatOptions [data-format="LinkedIn post"]')).to_be_focused()
-        self.page.keyboard.press("ArrowDown")
-        self.page.keyboard.press("Enter")
-        expect(self.page.locator("#formatLabel")).to_have_text("Blog")
-        expect(trigger).to_be_focused()
-        trigger.press("ArrowDown")
-        self.page.keyboard.press("End")
-        self.page.keyboard.press("Escape")
-        expect(trigger).to_be_focused()
-        expect(trigger).to_have_attribute("aria-expanded", "false")
-        trigger.click()
-        self.page.locator("#briefInput").click()
-        expect(self.page.locator("#formatOptions")).to_be_hidden()
+    def test_shared_grid_type_scale_and_no_chat(self):
+        for width in [320, 390, 768, 1024, 1440, 1920]:
+            self.page.set_viewport_size({"width": width, "height": 1000})
+            edges = self.page.locator("main > section > .wrap").evaluate_all(
+                "els => els.map(el => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft))")
+            for edge in edges:
+                self.assertAlmostEqual(edge, edges[0], delta=1)
+            for selector in [".sec-desc", ".small", ".faq-a p"]:
+                size = self.page.locator(selector).first.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
+                self.assertGreaterEqual(size, 14)
+            for selector in ["h1", "h2"]:
+                metrics = self.page.locator(selector).first.evaluate("""el => {
+                    const s = getComputedStyle(el);
+                    return {tracking:parseFloat(s.letterSpacing), size:parseFloat(s.fontSize),
+                            line:parseFloat(s.lineHeight)};
+                }""")
+                self.assertGreaterEqual(metrics["tracking"] / metrics["size"], -.036)
+                self.assertGreaterEqual(metrics["line"] / metrics["size"], 1.07)
+        self.assertEqual(self.page.locator('script[src*="playground"]').count(), 0)
 
-    def test_playground_brief_is_safe_local_and_transfers_without_overwrite(self):
+    def test_complete_hero_copy_is_readable_without_animation_or_network_fonts(self):
+        context = self.browser.new_context(java_script_enabled=False)
+        page = context.new_page()
         external = []
-        self.page.on("request", lambda request: external.append(request.url)
-                     if not request.url.startswith(self.url) else None)
-        self.page.locator("#fMsg").fill("Keep my own notes.")
-        self.page.locator("#briefInput").fill('<img src=x onerror="alert(1)">')
-        self.page.locator("#briefSend").click()
-        expect(self.page.locator("#briefResponse")).to_have_attribute("aria-busy", "false")
-        expect(self.page.locator("#briefResponse")).to_contain_text('<img src=x onerror="alert(1)">')
-        self.assertEqual(self.page.locator("#briefResponse img").count(), 0)
-        self.page.locator("#useBrief").click()
-        self.assertIn("Keep my own notes.", self.page.locator("#fMsg").input_value())
-        self.assertIn("YOUR LINKEDIN POST BRIEF", self.page.locator("#fMsg").input_value())
-        expect(self.page.locator('#pickWrap input[value="LinkedIn"]')).to_be_checked()
-        expect(self.page.locator("#fMsg")).to_be_focused()
-        self.assertEqual(external, [], "The demo must not call an AI or external API")
-
-    def test_playground_suggestions_and_checklist(self):
-        self.page.locator("[data-prompt]").first.click()
-        expect(self.page.locator("#briefInput")).to_be_focused()
-        expect(self.page.locator("#briefSend")).to_be_enabled()
-        self.page.locator("#briefInput").press("Enter")
-        expect(self.page.locator("#briefResponse")).to_contain_text("raising our prices")
-        self.page.locator("#replayBrief").click()
-        expect(self.page.locator("#briefResponse")).to_have_attribute("aria-busy", "false")
-        for name in ["One reader in mind", "One thing worth saying", "A little of your own experience"]:
-            task = self.page.get_by_role("checkbox", name=name)
-            task.click()
-            expect(task).to_have_attribute("aria-checked", "true")
-        expect(self.page.locator("#taskCount")).to_have_text("3 / 3")
-        expect(self.page.locator("#taskHint")).to_contain_text("ingredients")
-        self.page.locator(".lab-task").first.press("Space")
-        expect(self.page.locator("#taskCount")).to_have_text("2 / 3")
-
-    def test_playground_streaming_stop_and_replay(self):
-        self.page.emulate_media(reduced_motion="no-preference")
-        self.page.locator("#briefInput").fill("A better way to scope a project")
-        self.page.locator("#briefSend").click()
-        expect(self.page.locator("#briefResponse")).to_have_attribute("aria-busy", "true")
-        expect(self.page.locator(".stream-word").first).to_be_visible()
-        self.page.locator("#briefStop").click()
-        expect(self.page.locator("#briefResponse")).to_have_attribute("aria-busy", "false")
-        snapshot = self.page.locator("#briefResponse").text_content()
-        expect(self.page.locator("#briefStatus")).to_have_attribute("data-state", "stopped")
-        self.page.locator("#replayBrief").click()
-        expect(self.page.locator("#briefStatus")).to_have_attribute("data-state", "done", timeout=10000)
-        self.assertGreater(len(self.page.locator("#briefResponse").text_content()), len(snapshot))
-
-    def test_playground_copy_success_and_denied_permission(self):
-        self.page.locator("#briefInput").fill("How we learned to say no")
-        self.page.locator("#briefSend").click()
-        self.page.evaluate('''Object.defineProperty(navigator, "clipboard", {
-            configurable: true, value: {writeText: async text => { window.copiedBrief = text; }}
-        })''')
-        self.page.locator("#copyBrief").click()
-        expect(self.page.locator("#copyBrief")).to_have_text("Copied ✓")
-        self.assertEqual(self.page.evaluate("window.copiedBrief"),
-                         self.page.locator("#briefResponse").text_content())
-        self.page.evaluate('''Object.defineProperty(navigator, "clipboard", {
-            configurable: true, value: {writeText: async () => { throw new Error("Denied"); }}
-        })''')
-        self.page.locator("#copyBrief").click()
-        expect(self.page.locator("#copyBrief")).to_have_text("Select text to copy")
-        self.assertEqual(self.page.evaluate("window.getSelection().toString()"),
-                         self.page.locator("#briefResponse").text_content())
-
-    def test_playground_formats_mobile_layout_and_screenshots(self):
-        directory = os.environ.get("GHOSTWEB_SCREENSHOTS")
-        for theme in ["light", "dark"]:
-            self.page.emulate_media(color_scheme=theme)
-            for width in [320, 390, 768, 1440]:
-                self.page.set_viewport_size({"width": width, "height": 1000})
-                self.page.locator("#formatTrigger").click()
-                self.page.locator('#formatOptions [data-format="Blog"]').click()
-                self.page.locator("#briefInput").fill("Building a better brief")
-                self.page.locator("#briefSend").click()
-                expect(self.page.locator("#briefResponse")).to_contain_text("YOUR BLOG BRIEF")
-                for selector in [".lab-workspace", ".prompt-box", ".faq"]:
-                    box = self.page.locator(selector).bounding_box()
-                    self.assertGreaterEqual(box["x"], 0)
-                    self.assertLessEqual(box["x"] + box["width"], width)
-                self.page.locator("#formatTrigger").click()
-                box = self.page.locator("#formatOptions").bounding_box()
-                self.assertGreaterEqual(box["x"], 0)
-                self.assertLessEqual(box["x"] + box["width"], width)
-                self.page.keyboard.press("Escape")
-                if directory and width in [390, 1440]:
-                    output = Path(directory)
-                    output.mkdir(parents=True, exist_ok=True)
-                    self.page.locator(".studio-lab").screenshot(path=str(output / f"playground-{theme}-{width}.png"))
-                    self.page.locator(".faq-q").nth(1).click()
-                    self.page.locator("#faq").screenshot(path=str(output / f"faq-{theme}-{width}.png"))
-        self.page.locator("#formatTrigger").click()
-        self.page.locator('#formatOptions [data-format="Newsletter"]').click()
-        self.page.locator("#briefSend").click()
-        expect(self.page.locator("#briefResponse")).to_contain_text("YOUR NEWSLETTER BRIEF")
+        page.on("request", lambda request: external.append(request.url)
+                if not request.url.startswith(self.url) else None)
+        try:
+            page.goto(self.url, wait_until="networkidle")
+            expect(page.locator("#typeTarget")).to_contain_text("The price was never the problem.")
+            self.assertEqual(external, [])
+            self.assertEqual(page.locator("#studioLab, .prompt-box").count(), 0)
+        finally:
+            context.close()
 
     def test_form_existing_validation_and_confirmation(self):
         self.page.locator("#sendBtn").click()
