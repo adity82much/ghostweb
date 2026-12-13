@@ -1,5 +1,7 @@
 /* Native adaptations of RareUI's Scroll Progress, Step Player and Animated
-   Counter. See README for references. No React or animation runtime required. */
+   Counter. Copyright (c) 2026 Swami Malode (Rare UI reference components).
+   See THIRD_PARTY_NOTICES.md for license and README for references.
+   No React or animation runtime required. */
 (function () {
   "use strict";
 
@@ -202,7 +204,7 @@
       if (i === active) { button.setAttribute("aria-current", "location"); }
       else { button.removeAttribute("aria-current"); }
     });
-    var editing = document.activeElement && document.activeElement.closest(".form-card");
+    var editing = document.activeElement && document.activeElement.closest(".form-card, .lab-workspace");
     index.hidden = !!editing || (scrollY < 200 && toggle.getAttribute("aria-expanded") !== "true");
     queued = false;
   }

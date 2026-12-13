@@ -21,7 +21,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg fill='none' stroke='%231F3529' stroke-width='2.6' stroke-linecap='square'%3E%3Cpath d='M13 4H6v26h7'/%3E%3Cpath d='M21 4h7v26h-7' stroke-dasharray='4 4' opacity='.45'/%3E%3C/g%3E%3Crect x='15.6' y='9' width='3' height='16' fill='%234D673A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;450;500;550;600;650;700&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");</script>
 
 <style>
@@ -437,6 +437,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;background:var(--pape
         <button type="button" data-goto="start" class="btn">Get a free sample</button>
         <button type="button" data-goto="services" class="btn btn-ghost">See the work</button>
       </div>
+      <button type="button" data-goto="studioLab" class="lab-shortcut"><span aria-hidden="true">✳</span> A little less telling. A little more trying. <span aria-hidden="true">↗</span></button>
       <div class="hero-facts">
         <div><div class="fact-n">Free</div><span class="fact-l">First piece</span></div>
         <div><div class="fact-n mono-num">3</div><span class="fact-l">Engines covered</span></div>
@@ -459,6 +460,7 @@ input[type=range]::-moz-range-thumb{width:11px;height:11px;background:var(--pape
           <input class="name-field" id="nameField" value="Your name" maxlength="22">
         </div>
       </div>
+      <div class="draft-stamp"><span aria-hidden="true">✓</span><span>Your voice.<br><b>Not another template.</b></span></div>
     </div>
   </div>
 </section>
@@ -749,6 +751,69 @@ Both of them treated the scope as a suggestion. The price was never the problem.
   </div>
 </section>
 
+<!-- PLAYGROUND -->
+<section class="sec playground-section" aria-labelledby="labTitle">
+  <div class="wrap">
+    <!-- Native Rare UI AI-kit adaptations. Local template demo, not an AI API. -->
+    <div class="studio-lab rv" id="studioLab">
+      <div class="lab-intro">
+        <span class="eyebrow">The studio playground</span>
+        <h2 id="labTitle">A small thought.<br>A clearer starting point.</h2>
+        <p>Try a topic. Pick a format. See how a loose idea becomes a writing brief.</p>
+        <span class="demo-note"><span aria-hidden="true">⌁</span> Local demo · no AI calls · nothing saved</span>
+        <div class="lab-task-card">
+          <div class="lab-task-heading"><span>Before a good first draft</span><span id="taskCount">0 / 3</span></div>
+          <div class="lab-tasks" role="group" aria-label="Your writing checklist">
+            <button type="button" class="lab-task" role="checkbox" aria-checked="false"><span class="task-check" aria-hidden="true">✓</span><span>One reader in mind</span></button>
+            <button type="button" class="lab-task" role="checkbox" aria-checked="false"><span class="task-check" aria-hidden="true">✓</span><span>One thing worth saying</span></button>
+            <button type="button" class="lab-task" role="checkbox" aria-checked="false"><span class="task-check" aria-hidden="true">✓</span><span>A little of your own experience</span></button>
+          </div>
+          <p class="task-hint" id="taskHint" role="status">A tiny checklist. A better starting point.</p>
+        </div>
+      </div>
+      <div class="lab-workspace">
+        <div class="workspace-top"><span><span class="workspace-dot"></span> GhostWeb / scratchpad</span><span>01 — a place to begin</span></div>
+        <div class="brief-thread">
+          <div class="brief-avatar" aria-hidden="true">[ ]</div>
+          <div class="brief-message">
+            <div class="ai-status" id="briefStatus" data-state="idle" role="status"><span class="status-glyph" aria-hidden="true">✳</span><span id="briefStatusText">Ready when you are</span></div>
+            <div class="stream-response" id="briefResponse" aria-busy="false"><p class="brief-empty">Your next piece is probably hiding in a conversation you have already had.</p><p class="brief-empty muted">Bring one thought. We will give it some structure.</p></div>
+            <div class="response-actions" id="briefActions" hidden>
+              <button type="button" id="copyBrief" aria-label="Copy brief">Copy <span aria-hidden="true">⧉</span></button>
+              <button type="button" id="replayBrief" aria-label="Replay brief">Replay <span aria-hidden="true">↻</span></button>
+              <button type="button" id="useBrief">Use in my sample request <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="prompt-suggestions" role="group" aria-label="Try a topic">
+          <button type="button" data-prompt="What raising our prices taught us about boundaries">A founder lesson <span aria-hidden="true">↗</span></button>
+          <button type="button" data-prompt="Why we removed a feature our team spent months building">A product decision <span aria-hidden="true">↗</span></button>
+          <button type="button" data-prompt="How to find a brand voice that actually sounds like us">A brand story <span aria-hidden="true">↗</span></button>
+        </div>
+        <form class="prompt-box" id="briefForm">
+          <label class="sr-only" for="briefInput">What would you like to write about?</label>
+          <textarea id="briefInput" rows="2" maxlength="500" placeholder="A lesson, an opinion, a thing you cannot stop thinking about…" aria-describedby="briefHint"></textarea>
+          <div class="prompt-toolbar">
+            <div class="format-picker" id="formatPicker">
+              <button type="button" class="format-trigger" id="formatTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="formatOptions"><span aria-hidden="true">▤</span><span id="formatLabel">LinkedIn post</span><span aria-hidden="true">⌃</span></button>
+              <div class="format-options" id="formatOptions" role="listbox" aria-label="Writing format" hidden>
+                <button type="button" role="option" aria-selected="true" data-format="LinkedIn post" tabindex="0"><span>LinkedIn post<small>One sharp idea. A real point of view.</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+                <button type="button" role="option" aria-selected="false" data-format="Blog" tabindex="-1"><span>Blog<small>An answer worth finding in search.</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+                <button type="button" role="option" aria-selected="false" data-format="Newsletter" tabindex="-1"><span>Newsletter<small>A useful letter, not another update.</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+              </div>
+            </div>
+            <span class="prompt-hint" id="briefHint">Enter to try</span>
+            <button type="submit" class="prompt-send" id="briefSend" aria-label="Build a sample brief" disabled><span aria-hidden="true">↑</span></button>
+            <button type="button" class="prompt-send" id="briefStop" aria-label="Stop brief preview" hidden><span aria-hidden="true">■</span></button>
+          </div>
+        </form>
+        <p class="lab-disclaimer">A template-based brief, not generated copy. Your actual piece starts with a human conversation.</p>
+        <noscript><p class="lab-disclaimer">The playground needs JavaScript. You can still browse the writing and request a sample below.</p></noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- PROCESS -->
 <section class="sec" id="process" aria-labelledby="procTitle">
   <div class="wrap">
@@ -809,15 +874,18 @@ Both of them treated the scope as a suggestion. The price was never the problem.
 
 <!-- FAQ -->
 <section class="sec" id="faq" aria-labelledby="faqTitle">
-  <div class="wrap">
+  <div class="wrap faq-layout">
     <div class="sec-head rv">
       <div class="sec-tag"><span class="n">08</span><span class="t">Questions</span><span class="fill"></span></div>
       <div class="sec-cols">
-        <h2 id="faqTitle">Asked before every first call.</h2>
-        <p class="sec-desc">Short answers first, in case you are skimming or an assistant is reading for you.</p>
+        <h2 id="faqTitle">Good questions.<br>Straight answers.</h2>
+        <p class="sec-desc">The things you would ask over coffee. Tap a message and we will pick up the conversation.</p>
       </div>
+      <div class="faq-person"><span class="brief-avatar" aria-hidden="true">[ ]</span><span><b>A note from the studio</b><small>Real answers. No sales script.</small></span></div>
+      <button type="button" class="btn btn-ghost" data-goto="start">Let’s talk about your piece</button>
     </div>
     <div class="faq rv">
+      <div class="thread-heading"><span><span class="workspace-dot"></span> A conversation with GhostWeb</span><span>↙ tap to open</span></div>
       <div class="faq-item"><h3><button class="faq-q" aria-expanded="false">What does a ghostwriter do?</button></h3>
         <div class="faq-a"><p>Writes content published under someone else's name. Here that means LinkedIn posts, blogs, articles, newsletters, SEO pages and technical docs in your voice, with your byline and no credit taken.</p></div></div>
       <div class="faq-item"><h3><button class="faq-q" aria-expanded="false">Is the first sample really free?</button></h3>
@@ -931,7 +999,7 @@ Both of them treated the scope as a suggestion. The price was never the problem.
     </div>
     <div class="foot-base">
       <span>© <span id="yr">2026</span> GhostWeb Studio</span>
-      <span>Every byline on this page belongs to someone else.</span>
+      <span>Thoughtful interactions, inspired by <a href="https://rareui.com" target="_blank" rel="noopener noreferrer">Rare UI ↗</a></span>
     </div>
   </div>
 </footer>
@@ -1225,6 +1293,13 @@ Both of them treated the scope as a suggestion. The price was never the problem.
     q.addEventListener("click", function(){
       var open = q.getAttribute("aria-expanded") === "true";
       var panel = q.parentNode.nextElementSibling;
+      questions.forEach(function(other){
+        if(other === q){ return; }
+        other.setAttribute("aria-expanded", "false");
+        var reply = other.parentNode.nextElementSibling;
+        reply.setAttribute("aria-hidden", "true");
+        reply.style.maxHeight = null;
+      });
       q.setAttribute("aria-expanded", open ? "false" : "true");
       panel.setAttribute("aria-hidden", open ? "true" : "false");
       panel.style.maxHeight = open ? null : panel.scrollHeight + "px";
@@ -1335,6 +1410,7 @@ Both of them treated the scope as a suggestion. The price was never the problem.
 })();
 </script>
 <script src="studio.js"></script>
+<script src="playground.js"></script>
 <script src="writing.js"></script>
 </body>
 </html>

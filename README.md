@@ -50,9 +50,10 @@ only build dependency; no extra backend, CMS, database, API key or Redis is need
   Light/Dark button works on the homepage, Reading Room, and every article.
   The choice is saved locally and synchronized across tabs; until a visitor chooses,
   the site follows their device theme. A small head script applies it before paint.
-- Just two type families: Source Serif 4
-  for all writing/headings, and the original Space Mono for the animated wordmark
-  and interface controls. The original bracket/caret SVG and its blink are restored.
+- Rare UI's font families: Inter for body text, Cal Sans for display headings,
+  Geist Mono for small labels/wordmark, and self-hosted Open Runde for rounded
+  component interfaces. Source Serif 4 remains for manuscript previews and
+  long-form article reading. The bracket/caret SVG and blink are preserved.
 - Manuscript-folder tabs, rolling quality/live word counters, a seekable process
   player, an expandable reading index, reply-style FAQ, and a wide-screen minimap.
 - Native CSS/JavaScript rather than React, WebGL, or animation dependencies.
@@ -63,6 +64,26 @@ only build dependency; no extra backend, CMS, database, API key or Redis is need
 Google Fonts is the only external visual resource; system font fallbacks remain
 available when it cannot be reached. The RareUI interactions are original native
 adaptations, not imported React components.
+
+### Studio playground
+
+`playground.js` adapts Rare UI's Prompt Box, Model Picker (as a format picker),
+Inline AI Status, Streaming Response, and Task List. It builds a **local,
+template-based writing brief**, with suggestions, stop/replay, clipboard copying,
+and an explicit action to append the brief to the existing sample-request form.
+No AI API, storage, analytics, credentials, or backend is involved.
+Reduced-motion users see the full brief immediately. User text is rendered only
+as text, never HTML. The message-thread FAQ supports one reply at a time and
+keyboard navigation. Both themes and mobile layouts share the same tokens.
+
+Reference components: [Prompt Box](https://rareui.com/components/promptbox),
+[Model Picker](https://rareui.com/components/modelpicker),
+[Inline AI Status](https://rareui.com/components/aistatus),
+[Streaming Response](https://rareui.com/components/streamingresponse),
+[Task List](https://rareui.com/components/tasklist), and
+[FAQ](https://rareui.com/components/faq).
+Copyright (c) 2026 Swami Malode. See [third-party notices](THIRD_PARTY_NOTICES.md)
+for Rare UI's license and the Open Runde font license.
 
 ## Browser regression tests
 

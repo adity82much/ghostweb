@@ -38,7 +38,7 @@
 .writing-empty h2,.writing-empty h3{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:-.025em;margin:0 0 10px}
 .writing-empty p{font-size:16px;color:var(--ink-mute);margin:0 0 20px}
 .writing-empty button,.writing-page .writing-empty button{font-family:var(--mono);font-size:11px;color:var(--ink-strong);border:1px solid var(--rule);background:var(--card);padding:13px 18px;border-radius:7px;cursor:pointer;min-height:44px}
-.writing-page{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+.writing-page{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 .writing-page *{box-sizing:border-box}
 .writing-page a{color:inherit;text-decoration:none}
 .writing-page button,.writing-page input,.writing-page select{font:inherit;color:inherit}
@@ -78,6 +78,7 @@
 .writing-footer>.wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 .writing-footer p{font-size:15px;color:var(--ink-mute);margin:0}
 .writing-footer>.wrap>a:last-child{font-size:15px;border-bottom:1px solid var(--accent-line);padding:8px 0}
+.writing-footer .rare-credit{font-family:var(--mono);font-size:10px!important;color:var(--ink-mute);border:0!important}
 .writing-article{padding-top:28px!important;padding-bottom:50px!important}
 .writing-article-heading{max-width:1080px;margin:0 auto}
 .writing-article-heading .writing-back{margin:0 0 16px;padding:8px 0;font-size:11px;line-height:1.6}
@@ -101,7 +102,7 @@
 .writing-toc li{margin:0}
 .writing-toc a{display:block;font-size:15px;line-height:1.5;color:var(--ink-mute);padding:7px 0 7px 16px}
 .writing-toc a:hover{color:var(--blue-deep)}
-.writing-prose{min-width:0;font-size:20px;line-height:1.95;color:var(--ink-strong)}
+.writing-prose{min-width:0;font-family:var(--serif);font-size:20px;line-height:1.95;color:var(--ink-strong)}
 .writing-prose>p:first-child{font-size:24px;line-height:1.8;margin-top:0}
 .writing-prose p{margin:0 0 1.3em}
 .writing-prose h2,.writing-prose h3,.writing-prose h4,.writing-prose h5,.writing-prose h6{font-family:var(--serif);font-weight:500;line-height:1.25;letter-spacing:-.025em;margin:1.7em 0 .7em;scroll-margin-top:110px}
