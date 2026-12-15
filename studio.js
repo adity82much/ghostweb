@@ -1,7 +1,5 @@
 /* Native adaptations of RareUI's Scroll Progress, Step Player and Animated
-   Counter. Copyright (c) 2026 Swami Malode (Rare UI reference components).
-   See THIRD_PARTY_NOTICES.md for license and README for references.
-   No React or animation runtime required. */
+   Counter. See README for references. No React or animation runtime required. */
 (function () {
   "use strict";
 
@@ -14,8 +12,8 @@
     element.animate(frames, options || {duration: 320, easing: "cubic-bezier(.22,1,.36,1)"});
   }
 
-  /* A brief crossfade connects samples without sliding or rotating the copy.
-     Existing tab semantics and keyboard behavior stay in index.html. */
+  /* File tabs lift a new manuscript into view. Existing tab semantics and
+     keyboard behavior stay in index.html; this only supplies the transition. */
   var panels = Array.prototype.slice.call(document.querySelectorAll(".panel"));
   var previousPanel = 0;
   var pageObserver = new MutationObserver(function (records) {
@@ -24,10 +22,18 @@
       if (panel.hidden) { return; }
       var next = panels.indexOf(panel);
       if (next === previousPanel) { return; }
+      var direction = next > previousPanel ? 1 : -1;
       animate(panel, [
-        {opacity: .65},
-        {opacity: 1}
-      ], {duration: 220, easing: "ease-out"});
+        {opacity: .55, transform: "translateX(" + direction * 12 + "px)"},
+        {opacity: 1, transform: "translateX(0)"}
+      ]);
+      var preview = panel.querySelector(".mock, .serp");
+      if (preview) {
+        animate(preview, [
+          {transform: "translateY(10px) rotate(" + direction * .8 + "deg)"},
+          {transform: "translateY(0) rotate(0)"}
+        ], {duration: 480, easing: "cubic-bezier(.22,1,.36,1)"});
+      }
       previousPanel = next;
     });
   });

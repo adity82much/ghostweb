@@ -3,9 +3,6 @@
   "use strict";
 
   var root = document.documentElement;
-  // Reserve enhanced controls before the first stylesheet paints. This keeps
-  // the header and reading library still while their handlers initialize.
-  root.classList.add("js");
   var key = "ghostweb-theme";
   var system = window.matchMedia("(prefers-color-scheme: dark)");
   var preference = null;

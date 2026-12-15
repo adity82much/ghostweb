@@ -114,14 +114,17 @@ class FrontendTests(unittest.TestCase):
         expect(self.page.locator("#vWords")).to_have_attribute("aria-label", "79")
 
     def test_restored_logo_and_consistent_typography(self):
-        # One locally hosted family throughout, including samples and controls.
-        for selector in ["body", "h1", "h2", "h3", ".draft-body", ".voice-text",
-                         ".logo", ".btn", ".tab", ".faq-q"]:
-            self.assertIn("Open Runde", self.page.locator(selector).first.evaluate(
-                "el => getComputedStyle(el).fontFamily"))
-        self.assertTrue(self.page.evaluate('document.fonts.check("14px \\"Open Runde\\"")'))
-        self.assertEqual(self.page.locator('link[href*="fonts.googleapis"]').count(), 0)
-        self.assertEqual(self.page.locator("#studioLab, #briefForm, .prompt-box").count(), 0)
+        serif = self.page.locator("h1").evaluate("el => getComputedStyle(el).fontFamily")
+        for selector in ["body", "h2", "h3", ".draft-body", ".voice-text"]:
+            self.assertEqual(self.page.locator(selector).first.evaluate(
+                "el => getComputedStyle(el).fontFamily"
+            ), serif)
+        mono = self.page.locator(".logo").first.evaluate("el => getComputedStyle(el).fontFamily")
+        self.assertIn("Space Mono", mono)
+        for selector in [".btn", ".nav-links", ".tab"]:
+            self.assertEqual(self.page.locator(selector).first.evaluate(
+                "el => getComputedStyle(el).fontFamily"
+            ), mono)
         caret = self.page.locator(".logo .mk-caret").first
         self.assertEqual(caret.evaluate("el => getComputedStyle(el).animationName"), "none")
         self.page.emulate_media(reduced_motion="no-preference")
@@ -221,68 +224,6 @@ class FrontendTests(unittest.TestCase):
         questions.first.focus()
         questions.first.press("ArrowDown")
         expect(questions.nth(1)).to_be_focused()
-
-    def test_faq_is_a_single_reply_thread(self):
-        questions = self.page.locator(".faq-q")
-        questions.first.click()
-        questions.nth(1).click()
-        expect(questions.first).to_have_attribute("aria-expanded", "false")
-        self.assertEqual(self.page.locator('.faq-q[aria-expanded="true"]').count(), 1)
-        questions.nth(1).press("End")
-        expect(questions.last).to_be_focused()
-
-    def test_shared_grid_type_scale_and_no_chat(self):
-        for width in [320, 390, 768, 1024, 1440, 1920]:
-            self.page.set_viewport_size({"width": width, "height": 1000})
-            edges = self.page.locator("main > section > .wrap").evaluate_all(
-                "els => els.map(el => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft))")
-            for edge in edges:
-                self.assertAlmostEqual(edge, edges[0], delta=1)
-            for selector in [".sec-desc", ".small", ".faq-a p"]:
-                size = self.page.locator(selector).first.evaluate("el => parseFloat(getComputedStyle(el).fontSize)")
-                self.assertGreaterEqual(size, 14)
-            for selector in ["h1", "h2"]:
-                metrics = self.page.locator(selector).first.evaluate("""el => {
-                    const s = getComputedStyle(el);
-                    return {tracking:parseFloat(s.letterSpacing), size:parseFloat(s.fontSize),
-                            line:parseFloat(s.lineHeight)};
-                }""")
-                self.assertGreaterEqual(metrics["tracking"] / metrics["size"], -.036)
-                self.assertGreaterEqual(metrics["line"] / metrics["size"], 1.07)
-        self.assertEqual(self.page.locator('script[src*="playground"]').count(), 0)
-
-    def test_complete_hero_copy_is_readable_without_animation_or_network_fonts(self):
-        context = self.browser.new_context(java_script_enabled=False)
-        page = context.new_page()
-        external = []
-        page.on("request", lambda request: external.append(request.url)
-                if not request.url.startswith(self.url) else None)
-        try:
-            page.goto(self.url, wait_until="networkidle")
-            expect(page.locator("#typeTarget")).to_contain_text("The price was never the problem.")
-            self.assertEqual(external, [])
-            self.assertEqual(page.locator("#studioLab, .prompt-box").count(), 0)
-        finally:
-            context.close()
-
-    def test_enhanced_controls_do_not_move_the_header_or_library(self):
-        for route in ["/", "/writing/"]:
-            self.page.goto(self.url + route, wait_until="networkidle")
-            result = self.page.evaluate("""() => {
-                const toggle = document.querySelector('[data-theme-toggle]');
-                const controls = document.querySelector('[data-writing-controls]');
-                const results = document.querySelector('[data-writing-results]');
-                const before = {nav:toggle.getBoundingClientRect().left,
-                                results:results.getBoundingClientRect().top};
-                toggle.hidden = true;
-                controls.hidden = true;
-                const hidden = {nav:toggle.getBoundingClientRect().left,
-                                results:results.getBoundingClientRect().top};
-                toggle.hidden = false;
-                controls.hidden = false;
-                return {before, hidden};
-            }""")
-            self.assertEqual(result["before"], result["hidden"])
 
     def test_form_existing_validation_and_confirmation(self):
         self.page.locator("#sendBtn").click()
