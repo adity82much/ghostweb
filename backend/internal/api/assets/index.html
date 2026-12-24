@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GhostWeb Studio Admin</title><link rel="stylesheet" href="/admin/style.css"><script src="/admin/app.js" defer></script></head>
+<body><main>
+<header><h1>GhostWeb / Studio</h1><button id="logout" hidden>Log out</button></header>
+<p class="muted">Private request desk · drafts · scorecards</p>
+<p id="notice" role="status" aria-live="polite"></p>
+<form id="login"><h2>Studio sign in</h2><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button>Sign in</button><p class="muted">Sessions are held in memory only. Reloading requires signing in again.</p></form>
+<section id="desk" hidden>
+<div class="toolbar"><h2>Sample requests</h2><label>Status<select id="filter"><option value="">All</option><option>new</option><option>contacted</option><option>in_progress</option><option>delivered</option><option>closed</option></select></label><button id="refresh">Refresh</button><button id="jobsButton">Notification jobs</button></div>
+<div id="requests"></div><div class="toolbar"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+<section id="detail" hidden>
+<h2 id="requestTitle"></h2><p id="requestMeta"></p><h3>Writing sample</h3><pre id="sample"></pre>
+<form id="edit"><label>Status<select id="status"><option>new</option><option>contacted</option><option>in_progress</option><option>delivered</option><option>closed</option></select></label><label>Internal notes<textarea id="notes" maxlength="20000" rows="4"></textarea></label><button>Save request</button></form>
+<h3>Draft versions</h3><div id="drafts"></div>
+<form id="draftForm"><h3>Add a draft</h3><label>Title<input id="draftTitle" maxlength="200" required></label><label>Content<textarea id="content" rows="10" maxlength="100000" required></textarea></label><fieldset><legend>Scorecard (0–100; blank means not assessed)</legend><div id="scores" class="scores"></div><label>Assessment methodology / evidence<textarea id="methodology" rows="3" maxlength="5000" required placeholder="Describe the checks or external reports used. Do not claim plagiarism was checked without evidence."></textarea></label></fieldset><button>Save new version</button><p class="muted">Drafts stay private. Deliver the approved piece to the client through your normal email workflow.</p></form>
+<button id="delete" class="danger">Delete request and all drafts</button><p class="muted">Deletion is permanent in the live database. Backup retention is handled separately.</p>
+</section><section id="jobsPanel" hidden><h2>Notification jobs</h2><div id="jobs"></div></section>
+</section></main></body></html>

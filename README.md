@@ -4,6 +4,20 @@ A static ghostwriting studio website with no browser framework or server runtime
 The editorial design preserves the original page copy and writing demos. A small
 Node build step turns a content catalog and Markdown into the Reading Room.
 
+## Repository layout
+
+- The repository root contains the static frontend deployed to Vercel.
+- [`backend/`](backend/README.md) contains the Go API, private admin dashboard,
+  PostgreSQL migrations, notification worker, tests, and deployment documentation.
+- Vercel continues to build from the repository root and publish only `dist/`.
+  Backend source, configuration, and admin assets are not copied into that output.
+- Deploy the Go service separately, using `backend` as its root directory.
+  See [backend operations](backend/docs/OPERATIONS.md) for configuration and setup.
+
+The backend source is included here, but it is **not yet hosted or connected to
+the public form**. Hosting, database provisioning, and frontend integration remain
+separate deployment steps. Never commit `.env`, database files, or credentials.
+
 ## Preview
 
 Use Node 20+ and Python for the local preview. From this directory, run:

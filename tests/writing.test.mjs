@@ -44,6 +44,9 @@ test('build creates hosted HTML, source tiles, canonical/OG tags and a sitemap, 
   assert.doesNotMatch(listing, /DO NOT SHIP/); assert.doesNotMatch(sitemap, /external-test|private-draft/);
   assert.match(sitemap, /writing-test/);
   const files = await readdir(outDir); assert.ok(!files.includes('content')); assert.ok(!files.includes('node_modules')); assert.ok(!files.includes('tests'));
+  for (const privateFile of ['backend', '.env', '.env.example', 'go.mod', 'go.sum']) {
+    assert.ok(!files.includes(privateFile), `${privateFile} must not be published with the static frontend`);
+  }
   await assert.rejects(readFile(path.join(outDir, 'writing/private-draft/index.html')));
   // Unpublishing removes an old generated page on the next build.
   await build({ outDir, input: catalog([]) });
