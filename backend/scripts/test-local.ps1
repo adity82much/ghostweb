@@ -8,6 +8,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
     go vet ./...
     if ($LASTEXITCODE -ne 0) { throw 'go vet failed' }
+    & "$PSScriptRoot\reset-admin-password.test.ps1"
     if (Get-Command node -ErrorAction SilentlyContinue) {
         node --test web/ghostweb-form.test.cjs
         if ($LASTEXITCODE -ne 0) { throw 'Frontend integration tests failed' }

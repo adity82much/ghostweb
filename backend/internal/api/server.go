@@ -21,9 +21,10 @@ import (
 )
 
 type Server struct {
-	DB     *pgxpool.Pool
-	Config config.Config
-	Log    *slog.Logger
+	DB       *pgxpool.Pool
+	Config   config.Config
+	Log      *slog.Logger
+	Revision string
 }
 type contextKey string
 
@@ -32,7 +33,13 @@ const adminKey contextKey = "admin"
 func (s *Server) Handler() http.Handler {
 	m := http.NewServeMux()
 	m.Handle("GET /admin/", dashboard())
-	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, map[string]string{"status": "ok"}) })
+	m.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		body := map[string]string{"status": "ok"}
+		if s.Revision != "" {
+			body["revision"] = s.Revision
+		}
+		respond(w, 200, body)
+	})
 	m.HandleFunc("GET /readyz", s.ready)
 	m.HandleFunc("GET /v1/services", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, map[string]any{"services": Services}) })
 	m.HandleFunc("POST /v1/sample-requests", s.createRequest)

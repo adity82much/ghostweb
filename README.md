@@ -14,9 +14,9 @@ Node build step turns a content catalog and Markdown into the Reading Room.
 - Deploy the Go service separately, using `backend` as its root directory.
   See [backend operations](backend/docs/OPERATIONS.md) for configuration and setup.
 
-The backend source is included here, but it is **not yet hosted or connected to
-the public form**. Hosting, database provisioning, and frontend integration remain
-separate deployment steps. Never commit `.env`, database files, or credentials.
+The backend is hosted at <https://ghostweb-i0vj.onrender.com>, but it is **not yet
+connected to the public form**. Frontend integration remains a separate deployment
+step. Never commit `.env`, database files, or credentials.
 
 ## Preview
 

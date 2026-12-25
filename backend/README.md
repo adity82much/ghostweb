@@ -71,6 +71,41 @@ Add this **after the existing inline script** near the end of `../index.html`:
 
 For a local frontend, use `data-api="http://127.0.0.1:8080"` and add its exact origin to `ALLOWED_ORIGINS`. An HTTPS Vercel site cannot use an HTTP/localhost backend for real visitors: deploy the API with public HTTPS first. The integration script replaces the existing button's fake-success listener. Including the backend source in this repository does not connect the frontend form.
 
+## Reset an existing admin password
+
+Changing `GHOSTWEB_ADMIN_PASSWORD` in a hosting dashboard does **not** update an
+existing account. `create-admin` creates an account once; it is not a reset command
+and must not stay in the normal server start command.
+
+On this Windows PC, run this helper from PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\ADIDU\ghostweb\backend\scripts\reset-admin-password.ps1
+```
+
+It asks privately for the Neon connection URL used by Render, the existing
+admin email, and a new 14-72-byte password. It runs the current source against
+that hosted database, verifies TLS, and restores process environment variables
+afterward. It does not write secrets to files or command history, delete the
+account, or change Render's settings. Go must be installed.
+
+The private CLI command is `ghostweb reset-admin-password`, using short-lived
+`DATABASE_URL`, `GHOSTWEB_ADMIN_EMAIL`, and `GHOSTWEB_ADMIN_PASSWORD` environment
+variables. It updates only the named existing account, hashes the password,
+revokes that account's previous sessions on a change, and records an audit event.
+Repeating the same reset is a no-op and does not revoke newly created sessions.
+No unauthenticated password-reset HTTP endpoint is exposed.
+
+Keep Render's normal start command:
+
+```sh
+./app migrate && exec ./app serve
+```
+
+The build command is `go build -trimpath -o app ./cmd/ghostweb`, with root
+directory `backend`. Remove temporary `GHOSTWEB_ADMIN_*` variables from Render
+after account setup; the server does not need them.
+
 ## Email (optional)
 
 Set **all three** `RESEND_API_KEY`, `MAIL_FROM` (a verified sender), and `STUDIO_EMAIL`, then restart. New requests queue one studio notification. With no email configuration, requests still save normally and jobs remain pending; the dashboard is the source of truth. No customer autoresponder or marketing sequence is sent. A mock email provider is used in tests; no real email is sent by the test suite.
@@ -83,7 +118,8 @@ Set **all three** `RESEND_API_KEY`, `MAIL_FROM` (a verified sender), and `STUDIO
 - [Actual local verification results](docs/VERIFICATION.md)
 - [OpenAPI contract](docs/openapi.yaml)
 
-**Not hosted or connected yet:** the static frontend remains on Vercel with its
-existing build settings. Deploy the Go service separately with `backend` as its
-root directory, configure a production database and HTTPS, then connect the
-frontend form. Email credentials are optional; submissions save without email.
+**Deployment status:** the Go backend is hosted at
+<https://ghostweb-i0vj.onrender.com>, with its admin dashboard at `/admin/`.
+The static frontend remains on Vercel with its existing build settings, but the
+public form is not yet connected. Email credentials are optional; the API saves
+submissions without email.

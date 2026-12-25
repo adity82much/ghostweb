@@ -21,10 +21,26 @@ The service reads `.env` in its working directory when present. Existing environ
 | `SESSION_HOURS` | 1–168, default 12 |
 | `TRUST_PROXY` | Default false; true only behind a trusted proxy that overwrites X-Forwarded-For |
 | `RESEND_API_KEY`, `MAIL_FROM`, `STUDIO_EMAIL` | All set together to enable studio notifications, or all empty |
-| `GHOSTWEB_ADMIN_EMAIL`, `GHOSTWEB_ADMIN_PASSWORD` | Only for the one-time `create-admin` CLI; never keep the plaintext password in `.env` |
+| `GHOSTWEB_ADMIN_EMAIL`, `GHOSTWEB_ADMIN_PASSWORD` | Short-lived inputs for `create-admin` or `reset-admin-password`; ignored by `serve`, and never kept in `.env` |
 | `TEST_DATABASE_URL` | Tests only; account needs CREATE SCHEMA on a development/test database |
 
 Native PostgreSQL binary source: [EDB binary downloads](https://www.enterprisedb.com/download-postgresql-binaries). Installed series: 17.12. Keep it patched; the local setup is a development convenience, not a managed production database.
+
+### Recover admin access without recreating the account
+
+Use `reset-admin-password`, not `create-admin`, for an existing email. Changing
+hosting environment variables alone does not change the password stored in
+PostgreSQL. The reset is transactional, preserves account IDs and customer work,
+revokes the affected account's existing sessions when its password changes, and
+records `admin.password_reset` in the audit log. A retry with the same password
+does not invalidate sessions again. An unknown email is an error, not a new
+account. There is deliberately no public reset endpoint.
+
+Prefer running `scripts/reset-admin-password.ps1` locally: it prompts for the
+hosted Neon URL and credentials without displaying or persisting them. This does
+not require a Render shell or a service restart. Use a privileged administrative
+database role, and remove any temporary hosting credentials after recovery.
+Do not embed any admin setup/reset command in the permanent start command.
 
 ## Production without Docker
 

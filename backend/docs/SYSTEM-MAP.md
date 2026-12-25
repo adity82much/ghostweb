@@ -109,7 +109,7 @@ No mechanism here replaces a security review, upstream DDoS protection, a privac
 
 | Path | Responsibility |
 |---|---|
-| `cmd/ghostweb/main.go` | `serve`, `migrate`, `create-admin`; startup/shutdown |
+| `cmd/ghostweb/main.go` | `serve`, `migrate`, `create-admin`, `reset-admin-password`; startup/shutdown |
 | `internal/config/` | Environment loading, origin/TLS/config validation |
 | `internal/database/` | pgx pool and embedded SQL migrations |
 | `internal/api/` | REST handlers, validation, authentication, security headers, rate limiting |
