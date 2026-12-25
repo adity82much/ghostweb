@@ -47,6 +47,10 @@ test('build creates hosted HTML, source tiles, canonical/OG tags and a sitemap, 
   for (const privateFile of ['backend', '.env', '.env.example', 'go.mod', 'go.sum']) {
     assert.ok(!files.includes(privateFile), `${privateFile} must not be published with the static frontend`);
   }
+  assert.equal(await readFile(path.join(outDir, 'ghostweb-form.js'), 'utf8'), await readFile(path.join(ROOT, 'backend/web/ghostweb-form.js'), 'utf8'));
+  const home = await readFile(path.join(outDir, 'index.html'), 'utf8');
+  assert.match(home, /src="\/ghostweb-form\.js" data-api="https:\/\/ghostweb-i0vj\.onrender\.com" defer/);
+  assert.doesNotMatch(home, /sent\.textContent = "Thanks /);
   await assert.rejects(readFile(path.join(outDir, 'writing/private-draft/index.html')));
   // Unpublishing removes an old generated page on the next build.
   await build({ outDir, input: catalog([]) });

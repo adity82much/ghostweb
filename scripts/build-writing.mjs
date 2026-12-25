@@ -182,6 +182,7 @@ export async function build({ root = ROOT, outDir = path.join(root, 'dist'), inp
   await mkdir(path.join(outDir, 'writing'), { recursive: true });
   await writeFile(path.join(outDir, '.ghostweb-build'), 'Generated static site. Do not edit.\n');
   for (const file of ['design.css', 'studio.js', 'writing.css', 'writing.js', 'theme.js']) await cp(path.join(root, file), path.join(outDir, file));
+  await cp(path.join(root, 'backend/web/ghostweb-form.js'), path.join(outDir, 'ghostweb-form.js'));
   await cp(path.join(root, 'assets'), path.join(outDir, 'assets'), { recursive: true });
   await writeFile(path.join(outDir, 'index.html'), homepage.replace(/<!-- WRITING:START -->[\s\S]*?<!-- WRITING:END -->/, `<!-- WRITING:START -->\n${renderHomeSection(catalog.posts)}\n<!-- WRITING:END -->`));
   await writeFile(path.join(outDir, 'writing/index.html'), renderLibrary(catalog));

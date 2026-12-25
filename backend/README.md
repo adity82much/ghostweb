@@ -60,16 +60,24 @@ powershell -ExecutionPolicy Bypass -File scripts\create-admin.ps1
 ## Connect the website
 
 The frontend lives in the repository root (`../`), and its Vercel build publishes
-only `dist/`. When a public HTTPS backend is ready, copy `web/ghostweb-form.js`
-into the frontend source and add it to the static-file copy list in
-`../scripts/build-writing.mjs`. Do not edit generated `dist/` files directly.
-Add this **after the existing inline script** near the end of `../index.html`:
+only `dist/`. The builder copies `web/ghostweb-form.js` into
+`dist/ghostweb-form.js`; there is no second source copy to maintain.
+`../index.html` loads it after the site's other scripts:
 
 ```html
-<script src="/ghostweb-form.js" data-api="https://api.your-domain.com" defer></script>
+<script src="/ghostweb-form.js" data-api="https://ghostweb-i0vj.onrender.com" defer></script>
 ```
 
-For a local frontend, use `data-api="http://127.0.0.1:8080"` and add its exact origin to `ALLOWED_ORIGINS`. An HTTPS Vercel site cannot use an HTTP/localhost backend for real visitors: deploy the API with public HTTPS first. The integration script replaces the existing button's fake-success listener. Including the backend source in this repository does not connect the frontend form.
+For a local backend, use `data-api="http://127.0.0.1:8080"` and add the frontend's
+exact origin to `ALLOWED_ORIGINS`. An HTTPS Vercel site cannot use an
+HTTP/localhost backend for real visitors.
+The old fake-success listener has been removed. The button remains disabled if
+the client script fails to load. The script wakes `/readyz` before submitting
+customer data, allows for cold starts, and shows success only with a saved
+reference from `/v1/sample-requests`. Failed/uncertain saves can be retried on
+the same page using the same idempotency key. Keep the page open until confirmed.
+Saved requests appear immediately after commit; click **Refresh** in the admin
+dashboard to load new ones.
 
 ## Reset an existing admin password
 
@@ -120,6 +128,6 @@ Set **all three** `RESEND_API_KEY`, `MAIL_FROM` (a verified sender), and `STUDIO
 
 **Deployment status:** the Go backend is hosted at
 <https://ghostweb-i0vj.onrender.com>, with its admin dashboard at `/admin/`.
-The static frontend remains on Vercel with its existing build settings, but the
-public form is not yet connected. Email credentials are optional; the API saves
+The static frontend remains on Vercel with its existing build settings, and its
+public form targets this backend. Email credentials are optional; the API saves
 submissions without email.

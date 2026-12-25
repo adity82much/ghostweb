@@ -9,6 +9,7 @@ Set GHOSTWEB_SCREENSHOTS to a directory to save desktop/mobile previews.
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import os
 from pathlib import Path
 import threading
@@ -18,6 +19,8 @@ import subprocess
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+API = "https://ghostweb-i0vj.onrender.com"
+SAVED_ID = "aabbccdd-1234-4234-8234-123456789012"
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -53,6 +56,23 @@ class FrontendTests(unittest.TestCase):
             viewport={"width": 1440, "height": 1000}, reduced_motion="reduce"
         )
         self.page = self.context.new_page()
+        self.submissions = []
+        def mock_api(route):
+            # Regression tests must never create requests in the production DB.
+            if route.request.method == "OPTIONS":
+                route.fulfill(status=204, headers={
+                    "Access-Control-Allow-Origin": self.url,
+                    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                    "Access-Control-Allow-Headers": "Content-Type, Idempotency-Key",
+                })
+            elif route.request.url.endswith("/readyz"):
+                route.fulfill(json={"status": "ready"})
+            elif route.request.url.endswith("/v1/sample-requests"):
+                self.submissions.append(json.loads(route.request.post_data))
+                route.fulfill(status=201, json={"id": SAVED_ID})
+            else:
+                route.abort()
+        self.context.route(API + "/**", mock_api)
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
         self.page.goto(self.url, wait_until="networkidle")
@@ -225,7 +245,7 @@ class FrontendTests(unittest.TestCase):
         questions.first.press("ArrowDown")
         expect(questions.nth(1)).to_be_focused()
 
-    def test_form_existing_validation_and_confirmation(self):
+    def test_form_validation_and_confirmed_api_submission(self):
         self.page.locator("#sendBtn").click()
         for error in ["eName", "eEmail", "ePick"]:
             expect(self.page.locator(f"#{error}")).to_be_visible()
@@ -236,7 +256,64 @@ class FrontendTests(unittest.TestCase):
         expect(self.page.locator("#msgCount")).to_have_text("4 words")
         self.page.locator("#sendBtn").click()
         expect(self.page.locator("#sentMsg")).to_contain_text("Thanks Ada.")
+        expect(self.page.locator("#sentMsg")).to_contain_text(SAVED_ID)
         expect(self.page.locator("#sendBtn")).to_have_text("Sent")
+        expect(self.page.locator("#sendBtn")).to_be_disabled()
+        self.assertEqual(self.submissions, [{
+            "name": "Ada Lovelace", "email": "ada@example.com", "services": ["LinkedIn"],
+            "writing_sample": "A short writing sample.", "website": "",
+        }])
+
+    def test_form_waits_for_saved_reference(self):
+        self.page.evaluate("""() => {
+            const original = window.fetch.bind(window);
+            window.fetch = (url, options) => {
+                if (String(url).endsWith('/v1/sample-requests')) {
+                    return new Promise(resolve => {
+                        window.finishSampleSave = () => resolve(new Response(
+                            JSON.stringify({id: 'confirmed-browser-reference'}),
+                            {status: 201, headers: {'Content-Type': 'application/json'}}
+                        ));
+                    });
+                }
+                return original(url, options);
+            };
+        }""")
+        self.page.locator("#fName").fill("Ada Lovelace")
+        self.page.locator("#fEmail").fill("ada@example.com")
+        self.page.locator('#pickWrap label').first.click()
+        self.page.locator("#sendBtn").click()
+        expect(self.page.locator("#sendBtn")).to_have_text("Saving…")
+        expect(self.page.locator("#sendBtn")).to_be_disabled()
+        expect(self.page.locator("#sentMsg")).not_to_contain_text("has been saved")
+        self.page.evaluate("window.finishSampleSave()")
+        expect(self.page.locator("#sentMsg")).to_contain_text("confirmed-browser-reference")
+
+    def test_form_retry_preserves_submission_key(self):
+        keys = []
+        def save(route):
+            keys.append(route.request.headers["idempotency-key"])
+            if len(keys) == 1:
+                route.fulfill(status=503, json={"error": {"message": "Temporarily unavailable"}})
+            else:
+                route.fulfill(status=201, json={"id": SAVED_ID})
+        self.page.route(API + "/v1/sample-requests", save)
+        self.page.locator("#fName").fill("Ada Lovelace")
+        self.page.locator("#fEmail").fill("ada@example.com")
+        self.page.locator('#pickWrap label').first.click()
+        self.page.locator("#sendBtn").click()
+        expect(self.page.locator("#sendBtn")).to_have_text("Try again")
+        expect(self.page.locator("#sentMsg")).not_to_contain_text("has been saved")
+        self.page.locator("#sendBtn").click()
+        expect(self.page.locator("#sentMsg")).to_contain_text(SAVED_ID)
+        self.assertEqual(len(keys), 2)
+        self.assertEqual(keys[0], keys[1])
+
+    def test_missing_form_script_cannot_display_fake_success(self):
+        self.page.route("**/ghostweb-form.js", lambda route: route.abort())
+        self.page.reload(wait_until="networkidle")
+        expect(self.page.locator("#sendBtn")).to_be_disabled()
+        expect(self.page.locator("#sentMsg")).not_to_be_visible()
 
     def test_mobile_menu(self):
         self.page.set_viewport_size({"width": 390, "height": 844})

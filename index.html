@@ -867,12 +867,12 @@ Both of them treated the scope as a suggestion. The price was never the problem.
       <h3>Request your free sample</h3>
       <div class="form-row" style="margin-top:16px">
         <label class="label-sm" for="fName">Your name</label>
-        <input class="field" id="fName" autocomplete="name" placeholder="The name that goes on the work">
-        <div class="err" id="eName">Add a name so we know who to write as.</div>
+        <input class="field" id="fName" autocomplete="name" maxlength="100" placeholder="The name that goes on the work">
+        <div class="err" id="eName">Use a name between 2 and 100 characters.</div>
       </div>
       <div class="form-row">
         <label class="label-sm" for="fEmail">Work email</label>
-        <input class="field" id="fEmail" type="email" autocomplete="email" placeholder="you@company.com">
+        <input class="field" id="fEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@company.com">
         <div class="err" id="eEmail">That email is missing an @ or a domain.</div>
       </div>
       <div class="form-row">
@@ -890,11 +890,14 @@ Both of them treated the scope as a suggestion. The price was never the problem.
       </div>
       <div class="form-row">
         <label class="label-sm" for="fMsg">Paste something you wrote</label>
-        <textarea class="field" id="fMsg" rows="4" placeholder="Any length. Enough to hear your voice."></textarea>
+        <textarea class="field" id="fMsg" rows="4" maxlength="20000" placeholder="Up to 20,000 characters. Enough to hear your voice."></textarea>
+        <div class="err" id="eMsg">Keep the writing sample under 20,001 characters.</div>
         <div class="label-sm mono-num" id="msgCount" style="margin-top:6px">0 words</div>
       </div>
-      <button class="btn btn-lg" id="sendBtn">Send it over</button>
+      <p class="small muted">Your contact details and writing sample are sent securely to GhostWeb to handle this request.</p>
+      <button type="button" class="btn btn-lg" id="sendBtn" disabled>Send it over</button>
       <div class="sent" id="sentMsg" role="status"></div>
+      <noscript><p>JavaScript is required to submit this request. No request has been sent.</p></noscript>
     </div>
   </div>
 </section>
@@ -1245,22 +1248,7 @@ Both of them treated the scope as a suggestion. The price was never the problem.
   Array.prototype.forEach.call(document.querySelectorAll("#pickWrap input"), function(cb){
     cb.addEventListener("change", function(){ cb.parentNode.classList.toggle("on", cb.checked); });
   });
-  $("sendBtn").addEventListener("click", function(){
-    var name = $("fName"), email = $("fEmail");
-    var picks = Array.prototype.filter.call(document.querySelectorAll("#pickWrap input"),
-      function(x){ return x.checked; }).map(function(x){ return x.value; });
-    var ok = true;
-    function flag(id,bad){ $(id).classList.toggle("show", bad); if(bad){ ok = false; } }
-    flag("eName", name.value.trim().length < 2);
-    flag("eEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim()));
-    flag("ePick", picks.length === 0);
-    var sent = $("sentMsg");
-    if(!ok){ sent.classList.remove("show"); return; }
-    sent.textContent = "Thanks " + name.value.trim().split(/\s+/)[0] + ". Noted: " +
-      picks.join(", ").toLowerCase() + ". You will hear back within one working day, and the first piece is free.";
-    sent.classList.add("show");
-    $("sendBtn").textContent = "Sent";
-  });
+  // Submission is handled by ghostweb-form.js only after a confirmed API save.
 
   /* ---- reveal, active nav, gauge ---- */
   var rvs = Array.prototype.slice.call(document.querySelectorAll(".rv"));
@@ -1336,5 +1324,6 @@ Both of them treated the scope as a suggestion. The price was never the problem.
 </script>
 <script src="studio.js"></script>
 <script src="writing.js"></script>
+<script src="/ghostweb-form.js" data-api="https://ghostweb-i0vj.onrender.com" defer></script>
 </body>
 </html>

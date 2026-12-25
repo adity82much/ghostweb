@@ -14,9 +14,10 @@ Node build step turns a content catalog and Markdown into the Reading Room.
 - Deploy the Go service separately, using `backend` as its root directory.
   See [backend operations](backend/docs/OPERATIONS.md) for configuration and setup.
 
-The backend is hosted at <https://ghostweb-i0vj.onrender.com>, but it is **not yet
-connected to the public form**. Frontend integration remains a separate deployment
-step. Never commit `.env`, database files, or credentials.
+The public form submits to the backend at <https://ghostweb-i0vj.onrender.com>.
+The build copies only the public client `backend/web/ghostweb-form.js` into
+`dist/ghostweb-form.js`; private backend files remain excluded.
+Never commit `.env`, database files, or credentials.
 
 ## Preview
 
@@ -122,9 +123,16 @@ for GhostWeb's existing static page, rather than importing their React code:
 - [Proximity Sidebar](https://rareui.com/components/proximitysidebar) and
   [FAQ](https://rareui.com/components/faq): section tracking and reply bubbles.
 
-## Existing form behavior
+## Live sample requests
 
-The sample-request form validates locally and displays a confirmation only.
-It does **not** send email or save submissions. This existing behavior is
-unchanged; a delivery endpoint must be connected separately before accepting
-real requests.
+The sample-request form validates locally, wakes the Render API and Neon database,
+and submits to `/v1/sample-requests`. It displays **Sent** and a reference only
+after the API confirms a database save. No request is sent just by visiting the site.
+Visitors must keep the page open through the connection/save confirmation.
+Network failures stay visible; retrying an unchanged request on the same page reuses
+its idempotency key to avoid duplicate saves. Personal data is not kept in browser storage.
+
+View saved requests at <https://ghostweb-i0vj.onrender.com/admin/> under
+**Sample requests**, select **All**, and click **Refresh**. The dashboard does not
+auto-refresh. Email notifications require the optional backend email configuration;
+they are separate from saving and viewing requests.

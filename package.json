@@ -6,7 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node scripts/build-writing.mjs",
-    "test": "node --test tests/writing.test.mjs",
+    "test": "node --test tests/writing.test.mjs backend/web/ghostweb-form.test.cjs",
     "preview": "python -m http.server 4173 --bind 127.0.0.1 --directory dist",
     "import:og": "node scripts/import-og.mjs"
   },
